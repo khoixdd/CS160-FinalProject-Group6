@@ -4,6 +4,8 @@ This guide is for our first group C++ project. Read your own section first, then
 
 The README explains how to use the application. These management documents explain how we build it together.
 
+**Status, 30 November 2026:** All five reports and their CLI screens are implemented. This is the final week: review the UI, fix the remaining defects, polish the submission, and complete this week's report. See [Weekly Plan](WEEKLY_PLAN.md).
+
 ## Who does what?
 
 All code paths below start inside `PersonalFinanceManager/`.
@@ -27,7 +29,7 @@ Read `Models.h` and `AppState.h`, then follow `main.cpp` from the bottom.
 - Load saved data before checking recurring rules. Save new transactions before showing the Dashboard.
 - A monthly rule needs a valid wallet, source/category, amount, and start date. Check the saved rule ID, year, and month before adding an occurrence.
 
-**Next work:** review the current branch with a teammate. Connect each remaining report only after Tuấn provides a working function. Recheck all menu paths after adding it.
+**Next work:** review and commit the simplified UI on `feature/W5-A-user-friendly-cli`, then request team review. Recheck the menu paths, help review Dashboard overflow handling, and assemble the final report, work division, and demonstration links.
 
 **Example:** the user enters a date and an amount; the screen calls `addIncome(...)`; if it succeeds, save and show the Dashboard. The screen should not calculate source totals or write binary fields itself.
 
@@ -45,15 +47,15 @@ For a record operation:
 
 A transaction stores IDs. For example, it stores source ID `1`; the screen looks up source `1` and displays its current name. Renaming a source should not require rewriting old transactions.
 
-**Next work:** implement the declared `listTransactions()` function; it has no definition in the reviewed source. Check generated transactions with Khôi, including their rule/year/month fields. Review how the IDs behave after loading a file and after many insertions.
+**Next work:** `listTransactions()` is implemented and used by the CLI. Review the new setup and transaction screens, verify rename and protected-delete behavior, and help review recurring-record consistency with Tuấn and Minh.
 
 **Give Khôi:** the function name, an example call, whether it can return `false`, and the actual test result.
 
-## Anh Tuấn: calculate reports one at a time
+## Anh Tuấn: maintain the five reports
 
 Start with the working `summarizeRange()` in `Statistics.cpp`. It shows the basic approach: start totals at zero, loop through transactions, select matching records, then add amounts.
 
-Implement the remaining functions in this order:
+The additional report functions below are already implemented and connected to the CLI:
 
 1. `summarizeByWallet`: for each wallet, loop through matching transactions within the dates.
 2. `summarizeYears`: include a transaction if its year appears in the selected years. Repeated input years must not make one transaction count twice.
@@ -66,7 +68,9 @@ Reports read AppState but do not change it. Opening balances do not count as inc
 
 **Example:** Cash has income 1000 and expense 350 in a selected period. The wallet report should return those two amounts, not the wallet's current balance.
 
-**Give Khôi after each report:** a working function, the meaning of each result field, and one input with hand-calculated totals. Keep the existing interfaces unless you discuss a change first.
+**Next work:** fix money overflow and add boundary tests. Coordinate with Khôi on Dashboard totals and with Minh and Hoàng Anh on inconsistent saved recurring records. Prepare the explanation and demonstration of all five reports.
+
+**Give Khôi after each fix:** the changed function, input that reproduced the problem, expected and actual results, and the commit. Discuss any interface changes before applying them.
 
 ## Anh Minh: store and restore the same data
 
@@ -84,23 +88,23 @@ For storage, take one record type at a time:
 
 Do not save an entire struct containing `std::string` by writing its raw memory. That memory includes implementation details rather than just the text.
 
-**Next work:** check loaded records for invalid dates, duplicate IDs, missing references, and counters that could reuse existing IDs. The current reader already checks the file header and several size limits, but those checks do not prove the records make sense. Also verify replacing an existing save on Windows.
+**Next work:** existing Storage tests cover invalid dates, duplicate IDs, missing references, and counters. Help Tuấn strengthen checks for saved recurring records that disagree with their rules. Verify save/load and file replacement on Windows, and help build and test a freshly extracted final package.
 
 **Give Khôi:** the meaning of each `LoadStatus`, how to recognize save failure, and any platform limitation you actually find.
 
 ## A small task is enough for one commit
 
-For example: “Add the wallet report and test two wallets.” Implement it, run the test, and commit it before starting another report. You do not need to finish the entire module before asking for review.
+For example: “Reject an inconsistent saved recurring transaction and add a test.” Finish and verify that fix before starting another task. Ask for review while the change is still small.
 
 A helpful handoff looks like this:
 
 ```text
-Function: summarizeByWallet
-Changed files: Statistics.cpp, test_statistics.cpp
-Test: two wallets, one selected date range
-Expected: Cash 1000/350, Bank 500/70
-Actual: fill this after running the test
-Need from Khôi: add a screen to display the returned rows
+Task: saved recurring-record validation
+Changed files: list the files changed
+Test: describe the invalid saved record
+Expected: reject the record without changing the existing state
+Actual: record the real test result
+Need: review from the affected module owner
 ```
 
 Suggested review partners: Hoàng Anh reviews Khôi; Tuấn reviews Hoàng Anh; Minh reviews Tuấn; Khôi reviews Minh. This is a working suggestion for the group to agree on.

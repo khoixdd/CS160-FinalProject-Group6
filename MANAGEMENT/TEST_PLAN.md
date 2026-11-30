@@ -15,7 +15,7 @@ Each C++ test is a separate executable. Run one integration test at a time. It u
 
 For a single test, use `make build/test_recurring` and then `./build/test_recurring`. See [CLI Checks](CLI_TEST_CASES.md) for menu tests.
 
-The latest local run passed all seven existing test programs. This is not a claim that all 32 checks below passed. Some reports are still missing, and some checks require manual review or a final submission package.
+On 30 November 2026, all seven existing C++ test programs passed locally. All five reports are implemented, connected to the CLI, and covered by Statistics and Integration tests, including results after save/load. The UI branch also passed 40 scripted CLI scenarios. These results do not establish that every boundary or final-package check below is complete; money overflow and inconsistent saved recurring records still need fixes.
 
 ## Shared example data
 
@@ -90,7 +90,7 @@ These expectations use our current month-end/no-backfill choices in [Team Choice
 | T31 | Inspect real GitHub contributions | Each member has code commits from their own account | Everyone |
 | T32 | Extract final ZIP elsewhere, build it, open report/work division/video links | Package is complete and works; no personal save file included | Khôi + Minh |
 
-T28 needs code review as well as functional tests; a passing normal run alone cannot prove there are no memory leaks. Storage should also check invalid record values, repeated IDs, missing references, and incorrect counters; those follow-up cases belong to Minh's current work.
+T28 needs code review as well as functional tests; a passing normal run alone cannot prove there are no memory leaks. Existing Storage tests cover invalid values, repeated IDs, missing references, and counters. The remaining recurring-record consistency issue belongs to Tuấn's follow-up work with Minh and Hoàng Anh.
 
 ## Save the actual result
 

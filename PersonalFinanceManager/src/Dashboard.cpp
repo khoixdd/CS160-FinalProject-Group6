@@ -27,7 +27,7 @@ std::int64_t calculateTotalBalance(const AppState& state) {
 void showDashboard(const AppState& state) {
     std::cout << "\n========== PERSONAL FINANCE MANAGER ==========\n";
     if (state.wallets.size() == 0) {
-        std::cout << "No wallets yet. Choose option 1 to add a wallet.\n";
+        std::cout << "First time? Choose 5 to create a wallet, then 1 to add a transaction.\n";
     }
     for (int i = 0; i < state.wallets.size(); i++) {
         const Wallet& wallet = state.wallets.at(i);

@@ -1,44 +1,46 @@
 # Try the Application — CLI Checks
 
-Run these cases in a separate copy of the application folder with no personal save data. All amounts are whole VND. Run the program from `PersonalFinanceManager/`.
+Use a separate practice folder, not personal save data. Follow [User Guide](../USER_GUIDE.md) for the worked example and new menu numbers.
 
 ## Automated C++ tests
+
+From `PersonalFinanceManager/`:
 
 ```bash
 make
 make test
 ```
 
-Each test prints the case result. Exit code `0` means success; `1` means failure.
-
-- `test_recurring.cpp`: rule validation, due dates, month-end dates, leap years, duplicate prevention, and skipped months.
-- `test_integration.cpp`: create master data, record transactions, check reports and Dashboard balances, save/load, and recurring generation after restart.
-- Integration uses only `build/integration_test.bin` and removes it after the test. It refuses to overwrite an existing test file. Run one copy at a time from `PersonalFinanceManager/`.
+Exit code `0` means success. Integration uses `build/integration_test.bin`, refuses to overwrite an existing test file, and removes it after testing. Run one copy at a time.
 
 ## Manual CLI checks
 
-These are test instructions, not a claim that all cases have already been run by a reviewer.
+These are instructions for a tester. Record the revision, expected result, actual result, and screenshot when running them.
+
+Prepare Cash with opening balance **2000**, Salary, and Food. Use **2026-11-20** for the example income **1000** and expense **200**. All amounts are whole VND.
 
 | Case | Steps | Expected result |
-|---|---|---|
-| Invalid menu input | Enter `abc`, `12abc`, a blank line, then `99` at the main menu. | Invalid input is reported; the program remains usable. |
-| Master data | Choose 1. Add Wallet Cash with opening balance 100, Source Salary, and Category Food. Choose 7 to list records. | All three records appear with IDs. Each completed action returns to the Dashboard. |
-| Transactions | Choose 3. Add income 1000 from Salary to Cash, then expense 200 from Cash for Food. Use a valid date. Choose 5. | Both records display dates, amounts, descriptions, and names. Dashboard total is 900. |
-| Invalid transaction | Try amount 0, a missing wallet ID, and date `2026-02-30` in separate attempts. | Each attempt is rejected. No extra transaction or balance change appears. |
-| Rename and protected delete | Rename Salary using option 1, then list transactions. Try deleting Cash. | Transactions show the new source name. Deleting a referenced wallet is rejected. |
-| Date-range summary | Choose 2 with a range including the two transactions. Then try reversed endpoints. | Income 1000, expense 200, net 800. Reversed endpoints are rejected. |
-| Missing setup data | In a fresh practice folder, choose 3 and Income. Then create a wallet and try again before adding a source. | The app explains which wallet/source to add and returns to the Dashboard before asking for IDs. |
-| Wallet report | Choose 9, report 1, and a range covering the income/expense example. | Cash income 1000, expense 200; total income 1000 and expense 200. |
-| Yearly summary | Choose 9, report 2. Enter count 3 and years 2025, 2026, 2026, using example transactions dated in 2026. | Only 2025 and 2026 appear. Total income 1000, expense 200, net 800; the repeated year adds nothing extra. |
-| Income by source | Choose 9, report 3, count 1, year 2026. | Salary 1000, total income 1000. |
-| Expense by category | Choose 9, report 4, count 1, year 2026. | Food 200, total expense 200. |
-| Empty year and invalid years | Try a year with no transactions, then try count 0, year 0, year 10000, and a nonnumeric year in separate runs. | Empty year has zero totals. Invalid selections return an explanation and the Dashboard. |
-| Report after restart | Save, reopen, and run the reports again with the same dates/years before adding recurring entries. | The report amounts match the amounts before restart. |
-| Persistence | Exit with option 0 and reopen the application. | The same records and balances are loaded from `data/finance.bin`. |
-| Recurring | Add a monthly income rule for 50 using the first day of the current month as its start; leave end blank. Exit and reopen twice. | First restart adds one transaction and total becomes 950. Second restart adds no duplicate. |
-| Corrupt file | In an isolated test copy, replace the save file with invalid bytes and start the program. | Startup reports a load error and does not overwrite the file. |
-| Save failure | In a fresh test copy, create a regular file named `data` so the save directory cannot be created. Add a wallet and exit. | Saving reports failure; the program never claims that the data was saved. |
-
-For explanations of the C++ library calls, see [Coding Guide](CODING_RULES.md). These checks focus on what a tester should enter and see.
-
-For full prompt-by-prompt examples, follow the [User Guide](../USER_GUIDE.md).
+| --- | --- | --- |
+| Empty Dashboard | Start with no save file. | Zero balance and a short path to add the first wallet. |
+| Invalid menu input | Enter `abc`, `12abc`, blank, then `99`. Finish with a valid choice. | Short errors; the same prompt accepts another answer. |
+| Setup | Add records through 5 > list > 1. Open each list through 5 again. | Names and assigned numbers appear. Successful actions return to Dashboard. |
+| Blank name | Try an empty or spaces-only name, then Cash. | Name is asked again; only Cash is added. |
+| Missing setup | Choose 1 with no wallet. Then add a wallet and try Income with no source. | A short message identifies the setup path; no transaction is created. |
+| Transactions | Choose 1, add the example income and expense, then choose 2. | Named records appear; Dashboard balance is 2800. |
+| Invalid record number | Enter a missing wallet/source/category number, then a valid one. | Same selection is asked again before the remaining form fields. |
+| Invalid amount/date | Try amount `0`, `-1`, `1,000`, and invalid date `2026-02-30`, then valid values. | Invalid fields are asked again. Exactly one valid transaction is added. |
+| Cancel a form | Enter `/back` at Name, Amount, Note, or Date in separate attempts. | Return to Dashboard without creating a partial record or transaction. |
+| Back from lists/menus | Enter 0 in Setup, Reports, Monthly, an action menu, or a record selection. | Return to Dashboard; no data changes. |
+| Rename and protected delete | Rename Salary through 5 > 2 > 2. List transactions; try deleting Cash. | New source name appears. Referenced wallet is kept. |
+| Delete confirmation | Create an unused category. Choose Delete, then 0; repeat and confirm 1. | First attempt keeps it; second removes it. |
+| Date-range report | Choose 3 > 1 for the example date. Then try reversed endpoints and correct them. | Income 1000, expense 200, net 800. Reversed endpoints are asked again. |
+| Wallet report | Choose 3 > 2 for the example date. | Cash income 1000, expense 200; matching totals. |
+| Yearly summary | Choose 3 > 3. Enter count 3 and years 2025, 2026, 2026. | Selected years are 2025 and 2026; totals 1000/200/800. |
+| Source/category reports | Choose 3 > 4, then 3 > 5, with count 1 and year 2026. | Salary income 1000 and Food expense 200, with totals. |
+| Invalid and empty years | Try count 0, year 0, year 10000, nonnumeric input, then valid input. Also report a year with no activity. | Invalid fields can be corrected; an empty year shows zero totals. `/back` cancels. |
+| Save/load | Choose 0, reopen from the same folder, view transactions and reports. | Same records, 2800 balance, and report results. |
+| Monthly dates | Choose 4 > 1. Try an impossible end date and an end before the start, then leave End blank. | End is asked again; the valid rule is added once. |
+| Recurring restart | Add income rule 100, starting on the first day of the current month. Reopen twice. | First restart gives 2900 and one generated entry; second remains 2900 with no duplicate. |
+| Corrupt file | In an isolated folder, replace the save file with invalid bytes and start. | Load error; file is not overwritten. |
+| Save failure | In an isolated folder, create a regular file named `data`. Add a wallet, then choose 0. | Save fails, Not saved appears, and the app stays open. Remove the blocking file in another terminal; choose 6, then 0. Data saves and exit succeeds. |
+| End of input | Close input while a form is incomplete. | Partial form is discarded; existing completed data is saved. Failure to save gives a nonzero exit code. |

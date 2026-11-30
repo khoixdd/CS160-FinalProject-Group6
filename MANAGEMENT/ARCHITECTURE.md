@@ -58,7 +58,7 @@ The transaction stores IDs, not copies of wallet/source names. When displaying i
 | Storage | Save/load all records and ID counters | Minh |
 | DynamicArray | Store lists using manually allocated memory | Minh |
 
-The declaration of `listTransactions()` currently has no definition. Until Hoàng Anh completes it, the CLI reads `state.transactions` directly for display.
+`listTransactions()` is implemented, and the CLI uses it to display transactions. All five Statistics functions are also implemented and connected to the report screens.
 
 ## Startup and saving
 
@@ -110,4 +110,4 @@ A date has year, month, and day. A string has a 32-bit length followed by its ch
 
 The header is 48 bytes. Limits are in `Storage.h`. Helpers in `Storage.cpp` handle the byte operations; do not copy them into CLI code. Saving uses a temporary file before replacing the target. Verify replacement on Windows as well as Linux.
 
-The loader checks the file structure and sizes but still needs a fuller check of record values and references. Read [Team Choices](DECISIONS.md) before changing the format or policies.
+The loader checks the file structure, sizes, dates, IDs, references, and counters. A remaining issue is accepting some generated transactions whose date, amount, or recorded month disagrees with their recurring rule. Tuấn and the affected module owners are following up on this issue. Read [Team Choices](DECISIONS.md) before changing the format or policies.

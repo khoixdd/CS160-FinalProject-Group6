@@ -1,4 +1,5 @@
 #include "Dashboard.h"
+#include "DateUtils.h"
 #include "InputUtils.h"
 #include "MasterData.h"
 #include "Recurring.h"
@@ -19,53 +20,88 @@ bool readLine(const std::string& prompt, std::string& out) {
     if (!std::getline(std::cin, out)) {
         return false;
     }
+    if (out == "/back") {
+        std::cout << "Cancelled.\n";
+        return false;
+    }
     return true;
 }
 
 // Read one whole line so invalid input cannot affect the next prompt.
 bool readInteger(const std::string& prompt, int& out) {
-    std::string text;
-    if (!readLine(prompt, text)) {
-        return false;
+    while (true) {
+        std::string text;
+        if (!readLine(prompt, text)) {
+            return false;
+        }
+        std::istringstream input(text);
+        int number;
+        char extra;
+        if ((input >> number) && !(input >> extra)) {
+            out = number;
+            return true;
+        }
+        std::cout << "Enter a whole number.\n";
     }
-    // A string stream reads from text in the same way cin reads from the keyboard.
-    std::istringstream input(text);
-    int number;
-    char extra;
-    if (!(input >> number) || (input >> extra)) {
-        std::cout << "Invalid number.\n";
-        return false;
-    }
-    out = number;
-    return true;
 }
 
-bool readMoney(const std::string& prompt, std::int64_t& out) {
-    std::string text;
-    if (!readLine(prompt, text)) {
-        return false;
+bool readChoice(const std::string& prompt, int first, int last, int& out) {
+    while (readInteger(prompt, out)) {
+        if (out >= first && out <= last) {
+            return true;
+        }
+        std::cout << "Choose " << first << '-' << last << ".\n";
     }
-    std::istringstream input(text);
-    std::int64_t amount;
-    char extra;
-    if (!(input >> amount) || (input >> extra)) {
-        std::cout << "Invalid amount.\n";
-        return false;
+    return false;
+}
+
+bool readMoney(const std::string& prompt, std::int64_t& out, bool positive = false) {
+    while (true) {
+        std::string text;
+        if (!readLine(prompt, text)) {
+            return false;
+        }
+        std::istringstream input(text);
+        std::int64_t amount;
+        char extra;
+        if (!(input >> amount) || (input >> extra)) {
+            std::cout << "Enter whole VND, e.g. 1000 (no commas).\n";
+        } else if (positive && amount <= 0) {
+            std::cout << "Amount must be above 0.\n";
+        } else {
+            out = amount;
+            return true;
+        }
     }
-    out = amount;
-    return true;
 }
 
 bool readDate(const std::string& prompt, Date& out) {
-    std::string text;
-    if (!readLine(prompt, text)) {
-        return false;
+    while (true) {
+        std::string text;
+        if (!readLine(prompt, text)) {
+            return false;
+        }
+        if (parseDate(text, out)) {
+            return true;
+        }
+        std::cout << "Invalid date. Use YYYY-MM-DD.\n";
     }
-    if (!parseDate(text, out)) {
-        std::cout << "Invalid date. Use YYYY-MM-DD and a real calendar date.\n";
-        return false;
+}
+
+bool readName(const std::string& prompt, std::string& out) {
+    while (readLine(prompt, out)) {
+        bool hasText = false;
+        for (int i = 0; i < static_cast<int>(out.size()); i++) {
+            if (out[i] != ' ' && out[i] != '\t' && out[i] != '\r') {
+                hasText = true;
+            }
+        }
+        if (hasText) {
+            return true;
+        }
+        std::cout << "Name cannot be blank.\n";
     }
-    return true;
+    return false;
 }
 
 void printDate(const Date& date) {
@@ -74,51 +110,107 @@ void printDate(const Date& date) {
               << std::setfill(' ');
 }
 
-void listMasterData(const AppState& state) {
-    std::cout << "Wallets:\n";
-    for (int i = 0; i < state.wallets.size(); ++i) {
-        const Wallet& w = state.wallets.at(i);
-        std::cout << w.id << ": " << w.name << " (opening balance " << w.openingBalance << " VND)\n";
-    }
-    std::cout << "Income sources:\n";
-    for (int i = 0; i < state.incomeSources.size(); ++i) {
-        const IncomeSource& s = state.incomeSources.at(i);
-        std::cout << s.id << ": " << s.name << '\n';
-    }
-    std::cout << "Expense categories:\n";
-    for (int i = 0; i < state.categories.size(); ++i) {
-        const ExpenseCategory& c = state.categories.at(i);
-        std::cout << c.id << ": " << c.name << '\n';
+// Show one list at a time, using the record numbers returned by each module.
+void listRecords(const AppState& state, int type) {
+    if (type == 1) {
+        std::cout << "\nWALLETS\n";
+        if (state.wallets.size() == 0) {
+            std::cout << "(none)\n";
+        }
+        for (int i = 0; i < state.wallets.size(); i++) {
+            const Wallet& wallet = state.wallets.at(i);
+            std::cout << wallet.id << ". " << wallet.name
+                      << " | Opening: " << wallet.openingBalance << " VND\n";
+        }
+    } else if (type == 2) {
+        std::cout << "\nINCOME SOURCES\n";
+        if (state.incomeSources.size() == 0) {
+            std::cout << "(none)\n";
+        }
+        for (int i = 0; i < state.incomeSources.size(); i++) {
+            const IncomeSource& source = state.incomeSources.at(i);
+            std::cout << source.id << ". " << source.name << '\n';
+        }
+    } else {
+        std::cout << "\nEXPENSE CATEGORIES\n";
+        if (state.categories.size() == 0) {
+            std::cout << "(none)\n";
+        }
+        for (int i = 0; i < state.categories.size(); i++) {
+            const ExpenseCategory& category = state.categories.at(i);
+            std::cout << category.id << ". " << category.name << '\n';
+        }
     }
 }
 
+// Validate a selection before asking for the rest of the form.
+bool readRecordId(const AppState& state, int type, int& id) {
+    while (readInteger("Number (0 Back): ", id)) {
+        if (id == 0) {
+            return false;
+        }
+        if ((type == 1 && findWallet(state, id) != nullptr) ||
+            (type == 2 && findIncomeSource(state, id) != nullptr) ||
+            (type == 3 && findExpenseCategory(state, id) != nullptr)) {
+            return true;
+        }
+        std::cout << "Choose a number from the list.\n";
+    }
+    return false;
+}
+
 bool masterScreen(AppState& state) {
-    listMasterData(state);
-    int type = 0;
-    int action = 0;
-    if (!readInteger("Type: 1 Wallet, 2 Income source, 3 Expense category: ", type) ||
-        !readInteger("Action: 1 Add, 2 Edit, 3 Delete, 0 Cancel: ", action)) {
+    std::cout << "\nSETUP\n"
+                 "1. Wallets\n2. Income sources\n3. Expense categories\n0. Back\n";
+    int type;
+    if (!readChoice("> ", 0, 3, type) || type == 0) {
         return false;
     }
-    if (action == 0) {
-        return false;
-    }
-    if (type < 1 || type > 3 || action < 1 || action > 3) {
-        std::cout << "Unknown type or action.\n";
+    listRecords(state, type);
+    std::cout << "\n1. Add   2. Edit   3. Delete   0. Back\n";
+    int action;
+    if (!readChoice("> ", 0, 3, action) || action == 0) {
         return false;
     }
     int id = 0;
-    if (action != 1 && !readInteger("Record ID: ", id)) {
+    if (action != 1 && !readRecordId(state, type, id)) {
         return false;
+    }
+    if (action == 3) {
+        std::string selectedName;
+        if (type == 1) {
+            selectedName = findWallet(state, id)->name;
+        } else if (type == 2) {
+            selectedName = findIncomeSource(state, id)->name;
+        } else {
+            selectedName = findExpenseCategory(state, id)->name;
+        }
+        std::cout << "Delete " << selectedName << "?\n";
+        int confirm;
+        if (!readChoice("1 Yes / 0 Back: ", 0, 1, confirm) || confirm == 0) {
+            return false;
+        }
     }
     std::string name;
     std::int64_t opening = 0;
     if (action != 3) {
-        if (!readLine("Name: ", name)) {
+        std::cout << "/back cancels\n";
+        std::string prompt = "Name (e.g. Cash): ";
+        if (type == 2) {
+            prompt = "Name (e.g. Salary): ";
+        } else if (type == 3) {
+            prompt = "Name (e.g. Food): ";
+        }
+        if (!readName(prompt, name)) {
             return false;
         }
-        if (type == 1 && !readMoney("Opening balance (whole VND): ", opening)) {
-            return false;
+        if (type == 1) {
+            if (action == 2) {
+                std::cout << "Opening balance is the starting amount, before transactions.\n";
+            }
+            if (!readMoney("Opening balance (VND): ", opening)) {
+                return false;
+            }
         }
     }
     bool ok = false;
@@ -148,9 +240,17 @@ bool masterScreen(AppState& state) {
         }
     }
     if (ok) {
-        std::cout << "Record updated.\n";
+        if (action == 1) {
+            std::cout << "Added " << name << " (#" << id << ").\n";
+        } else if (action == 2) {
+            std::cout << "Updated.\n";
+        } else {
+            std::cout << "Deleted.\n";
+        }
+    } else if (action == 3) {
+        std::cout << "Cannot delete: used by a transaction or monthly rule.\n";
     } else {
-        std::cout << "Update rejected. Check the name, ID, or existing references.\n";
+        std::cout << "Could not save this record.\n";
     }
     return ok;
 }
@@ -184,9 +284,10 @@ void printReferences(const AppState& state, TransactionKind kind, int walletId, 
 }
 
 void listTransactionsScreen(const AppState& state) {
+    std::cout << "\nTRANSACTIONS\n";
     const DynamicArray<Transaction>& transactions = listTransactions(state);
     if (transactions.size() == 0) {
-        std::cout << "No transactions.\n";
+        std::cout << "No transactions yet. Choose 1 to add one.\n";
     }
     for (int i = 0; i < transactions.size(); ++i) {
         const Transaction& t = transactions.at(i);
@@ -208,48 +309,48 @@ void listTransactionsScreen(const AppState& state) {
 }
 
 bool readTransactionFields(const AppState& state, Transaction& t) {
-    listMasterData(state);
-    int kind = 0;
-    if (!readInteger("Type: 1 Income, 2 Expense: ", kind) || (kind != 1 && kind != 2)) {
-        std::cout << "Choose Income or Expense.\n";
+    if (state.wallets.size() == 0) {
+        std::cout << "Add a wallet first: 5 > 1 > 1.\n";
         return false;
     }
+    std::cout << "1. Income   2. Expense   0. Back\n";
+    int kind;
+    if (!readChoice("> ", 0, 2, kind) || kind == 0) {
+        return false;
+    }
+    int referenceType;
     if (kind == 1) {
         t.kind = TransactionKind::Income;
+        referenceType = 2;
+        if (state.incomeSources.size() == 0) {
+            std::cout << "Add an income source first: 5 > 2 > 1.\n";
+            return false;
+        }
     } else {
         t.kind = TransactionKind::Expense;
-    }
-    if (state.wallets.size() == 0) {
-        std::cout << "Add a wallet first using option 1 (Type 1).\n";
-        return false;
-    }
-    if (kind == 1 && state.incomeSources.size() == 0) {
-        std::cout << "Add an income source first using option 1 (Type 2).\n";
-        return false;
-    }
-    if (kind == 2 && state.categories.size() == 0) {
-        std::cout << "Add an expense category first using option 1 (Type 3).\n";
-        return false;
-    }
-    if (!readInteger("Wallet ID: ", t.walletId)) {
-        return false;
-    }
-    if (kind == 1) {
-        if (!readInteger("Source ID: ", t.referenceId)) {
-            return false;
-        }
-    } else {
-        if (!readInteger("Category ID: ", t.referenceId)) {
+        referenceType = 3;
+        if (state.categories.size() == 0) {
+            std::cout << "Add an expense category first: 5 > 3 > 1.\n";
             return false;
         }
     }
-    if (!readMoney("Amount (positive whole VND): ", t.amount)) {
+    listRecords(state, 1);
+    if (!readRecordId(state, 1, t.walletId)) {
         return false;
     }
-    return readLine("Description: ", t.description);
+    listRecords(state, referenceType);
+    if (!readRecordId(state, referenceType, t.referenceId)) {
+        return false;
+    }
+    std::cout << "/back cancels\n";
+    if (!readMoney("Amount (VND): ", t.amount, true)) {
+        return false;
+    }
+    return readLine("Note (optional): ", t.description);
 }
 
 bool transactionScreen(AppState& state) {
+    std::cout << "\nADD TRANSACTION\n";
     Transaction t;
     if (!readTransactionFields(state, t) || !readDate("Date (YYYY-MM-DD): ", t.date)) {
         return false;
@@ -257,7 +358,7 @@ bool transactionScreen(AppState& state) {
     int id = 0;
     const bool ok = addTransaction(state, t, id);
     if (ok) {
-        std::cout << "Transaction added.\n";
+        std::cout << "Transaction added (#" << id << ").\n";
     } else {
         std::cout << "Transaction rejected. Check the values and IDs.\n";
     }
@@ -265,6 +366,7 @@ bool transactionScreen(AppState& state) {
 }
 
 bool recurringScreen(AppState& state) {
+    std::cout << "\nADD MONTHLY TRANSACTION\n";
     Transaction t;
     if (!readTransactionFields(state, t)) {
         return false;
@@ -275,20 +377,30 @@ bool recurringScreen(AppState& state) {
     rule.referenceId = t.referenceId;
     rule.amount = t.amount;
     rule.description = t.description;
-    std::string end;
-    if (!readDate("Start date (YYYY-MM-DD): ", rule.startDate) ||
-        !readLine("End date (YYYY-MM-DD, blank for no end): ", end)) {
+    if (!readDate("Start (YYYY-MM-DD): ", rule.startDate)) {
         return false;
     }
-    rule.hasEndDate = !end.empty();
-    if (rule.hasEndDate && !parseDate(end, rule.endDate)) {
-        std::cout << "Invalid end date.\n";
-        return false;
+    while (true) {
+        std::string end;
+        if (!readLine("End (YYYY-MM-DD, Enter = no end): ", end)) {
+            return false;
+        }
+        rule.hasEndDate = !end.empty();
+        if (!rule.hasEndDate) {
+            break;
+        }
+        if (!parseDate(end, rule.endDate)) {
+            std::cout << "Invalid date. Use YYYY-MM-DD.\n";
+        } else if (compareDates(rule.startDate, rule.endDate) > 0) {
+            std::cout << "End must be on or after start.\n";
+        } else {
+            break;
+        }
     }
     int id = 0;
     const bool ok = addRecurringRule(state, rule, id);
     if (ok) {
-        std::cout << "Monthly rule added. Due entries are checked at startup.\n";
+        std::cout << "Monthly rule added. Due entries appear when you reopen the app.\n";
     } else {
         std::cout << "Rule rejected. Check dates, amount, and IDs.\n";
     }
@@ -296,8 +408,9 @@ bool recurringScreen(AppState& state) {
 }
 
 void listRulesScreen(const AppState& state) {
+    std::cout << "\nMONTHLY RULES\n";
     if (state.recurringRules.size() == 0) {
-        std::cout << "No recurring rules.\n";
+        std::cout << "No monthly rules yet. Add one through 4 > 1.\n";
     }
     for (int i = 0; i < state.recurringRules.size(); ++i) {
         const RecurringRule& r = state.recurringRules.at(i);
@@ -321,14 +434,29 @@ void listRulesScreen(const AppState& state) {
     }
 }
 
+bool readDateRange(Date& from, Date& to) {
+    std::cout << "/back cancels\n";
+    while (true) {
+        if (!readDate("From (YYYY-MM-DD): ", from) ||
+            !readDate("To   (YYYY-MM-DD): ", to)) {
+            return false;
+        }
+        if (compareDates(from, to) <= 0) {
+            return true;
+        }
+        std::cout << "From must be on or before To.\n";
+    }
+}
+
 void rangeScreen(const AppState& state) {
+    std::cout << "\nDATE-RANGE REPORT\n";
     Date from, to;
-    if (!readDate("From (YYYY-MM-DD): ", from) || !readDate("To (YYYY-MM-DD): ", to)) {
+    if (!readDateRange(from, to)) {
         return;
     }
     MoneySummary summary;
     if (!summarizeRange(state, from, to, summary)) {
-        std::cout << "Start date must not be after end date.\n";
+        std::cout << "Could not calculate report.\n";
         return;
     }
     std::cout << "Income: " << summary.income << " VND\nExpense: " << summary.expense
@@ -337,9 +465,9 @@ void rangeScreen(const AppState& state) {
 
 // Each screen reads input and uses the existing Statistics functions.
 void walletReportScreen(const AppState& state) {
+    std::cout << "\nWALLET REPORT\n";
     Date from, to;
-    if (!readDate("From (YYYY-MM-DD): ", from) ||
-        !readDate("To (YYYY-MM-DD): ", to)) {
+    if (!readDateRange(from, to)) {
         return;
     }
     DynamicArray<WalletSummary> rows;
@@ -371,12 +499,16 @@ void walletReportScreen(const AppState& state) {
 }
 
 void yearlyReportScreen(const AppState& state, int reportType) {
-    int yearCount;
-    if (!readInteger("How many years do you want to enter? ", yearCount)) {
-        return;
+    if (reportType == 2) {
+        std::cout << "\nYEARLY SUMMARY\n";
+    } else if (reportType == 3) {
+        std::cout << "\nINCOME BY SOURCE\n";
+    } else {
+        std::cout << "\nEXPENSE BY CATEGORY\n";
     }
-    if (yearCount < 1 || yearCount > 9999) {
-        std::cout << "Enter a year count from 1 to 9999.\n";
+    std::cout << "/back cancels\n";
+    int yearCount;
+    if (!readChoice("Number of years: ", 1, 9999, yearCount)) {
         return;
     }
 
@@ -385,12 +517,7 @@ void yearlyReportScreen(const AppState& state, int reportType) {
     for (int i = 0; i < yearCount; i++) {
         std::cout << "Year " << i + 1 << " of " << yearCount << "\n";
         int year;
-        if (!readInteger("Year (1-9999): ", year)) {
-            delete[] years;
-            return;
-        }
-        if (year < 1 || year > 9999) {
-            std::cout << "Enter a year from 1 to 9999.\n";
+        if (!readChoice("Year (1-9999): ", 1, 9999, year)) {
             delete[] years;
             return;
         }
@@ -483,31 +610,39 @@ void yearlyReportScreen(const AppState& state, int reportType) {
     delete[] years;
 }
 
-void moreStatisticsScreen(const AppState& state) {
-    std::cout << "\n1. Income and expense by wallet\n"
-                 "2. Annual income, expense, and net\n"
-                 "3. Annual income by source\n"
-                 "4. Annual expense by category\n"
-                 "0. Return to Dashboard\n";
+void reportsScreen(const AppState& state) {
+    std::cout << "\nREPORTS\n"
+                 "1. Date range\n2. By wallet\n3. Yearly summary\n"
+                 "4. Income by source\n5. Expense by category\n0. Back\n";
     int choice;
-    if (!readInteger("Choose report: ", choice)) {
-        return;
-    }
-    if (choice == 0) {
+    if (!readChoice("> ", 0, 5, choice) || choice == 0) {
         return;
     }
     if (choice == 1) {
+        rangeScreen(state);
+    } else if (choice == 2) {
         walletReportScreen(state);
-    } else if (choice >= 2 && choice <= 4) {
-        yearlyReportScreen(state, choice);
     } else {
-        std::cout << "Unknown report.\n";
+        yearlyReportScreen(state, choice - 1);
     }
+}
+
+bool monthlyScreen(AppState& state) {
+    std::cout << "\nMONTHLY TRANSACTIONS\n1. Add\n2. View rules\n0. Back\n";
+    int choice;
+    if (!readChoice("> ", 0, 2, choice) || choice == 0) {
+        return false;
+    }
+    if (choice == 1) {
+        return recurringScreen(state);
+    }
+    listRulesScreen(state);
+    return false;
 }
 
 bool saveData(const AppState& state) {
     if (!saveState(state, DATA_PATH)) {
-        std::cerr << "Save failed. Changes are only in memory. Check the data directory and retry.\n";
+        std::cerr << "Save failed: check data/finance.bin. Changes are still in memory.\n";
         return false;
     }
     std::cout << "Data saved.\n";
@@ -540,19 +675,21 @@ int main() {
         std::cerr << "Recurring generation failed. Saved data was not changed.\n";
         return 1;
     }
+    bool unsavedChanges = false;
     if (created > 0) {
         std::cout << "Generated " << created << " recurring transaction(s).\n";
-        saveData(state);
+        unsavedChanges = !saveData(state);
     }
     while (true) {
         showDashboard(state);
-        std::cout << "\n1. Manage wallets, sources, and categories\n"
-                     "2. Date-range summary\n3. Add income or expense\n"
-                     "4. Add monthly recurring rule\n5. List transactions\n"
-                     "6. List recurring rules\n7. List master data\n8. Retry save\n"
-                     "9. More statistics (wallet and yearly reports)\n0. Save and exit\n";
+        if (unsavedChanges) {
+            std::cout << "Not saved. Choose 6 to retry.\n";
+        }
+        std::cout << "1. Add income / expense\n2. Transactions\n3. Reports\n"
+                     "4. Monthly transactions\n5. Wallets & categories\n"
+                     "6. Save\n0. Save & exit\n";
         int choice = -1;
-        if (!readInteger("Choose: ", choice)) {
+        if (!readChoice("> ", 0, 6, choice)) {
             if (!std::cin) {
                 if (!saveData(state)) {
                     return 1;
@@ -565,42 +702,33 @@ int main() {
         switch (choice) {
             case 0:
                 if (!saveData(state)) {
-                    return 1;
+                    unsavedChanges = true;
+                    std::cout << "Still open. Fix the save location, then retry.\n";
+                    break;
                 }
+                std::cout << "Goodbye.\n";
                 return 0;
             case 1:
-                changed = masterScreen(state);
-                break;
-            case 2:
-                rangeScreen(state);
-                break;
-            case 3:
                 changed = transactionScreen(state);
                 break;
-            case 4:
-                changed = recurringScreen(state);
-                break;
-            case 5:
+            case 2:
                 listTransactionsScreen(state);
                 break;
+            case 3:
+                reportsScreen(state);
+                break;
+            case 4:
+                changed = monthlyScreen(state);
+                break;
+            case 5:
+                changed = masterScreen(state);
+                break;
             case 6:
-                listRulesScreen(state);
-                break;
-            case 7:
-                listMasterData(state);
-                break;
-            case 8:
-                saveData(state);
-                break;
-            case 9:
-                moreStatisticsScreen(state);
-                break;
-            default:
-                std::cout << "Unknown option.\n";
+                unsavedChanges = !saveData(state);
                 break;
         }
         if (changed) {
-            saveData(state);
+            unsavedChanges = !saveData(state);
         }
     }
 }
