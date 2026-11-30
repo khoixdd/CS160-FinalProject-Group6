@@ -1,63 +1,58 @@
-# What We Do Next
+# Final Week — Completion Plan
 
-Updated **10 November 2026**. This is a suggested team schedule, not the instructor's confirmed submission deadline. Check the course announcement before deciding when to submit.
+Updated **1 December 2026**. This is the team's final project week. Focus on fixing defects, polishing the existing application, and completing the submission. The weekly report is still required this week.
 
-Read [Team Guide](TEAM_GUIDE.md) for each person's files and coding steps. This page only tracks the next work, so we do not keep several competing task lists.
+Confirm the official deadline and final ZIP name from the course announcement. Dates from older plans are not submission deadlines.
 
-## Where we are now
+## Current status
 
-- Hoàng Anh's Master Data and transaction-entry code is present in the local source.
-- Minh's DynamicArray and binary save/load code is present.
-- Tuấn's date-range summary works; four report functions are still missing.
-- Khôi's CLI, Dashboard, recurring, and integration changes are committed locally on `feature/W3-A-cli-persistence-recurring`, through `3afdecb`. They still need team review and merge; a local commit is not proof of a GitHub push or approval.
-- The latest local checks passed all seven existing C++ test programs. That does not mean every assignment requirement has been checked or completed.
+| Part | Status |
+| --- | --- |
+| Transactions and master data | Implemented: record income/expenses and manage wallets, sources, and categories. Transaction listing is also implemented. |
+| Five required reports | All implemented and connected to the CLI. Statistics and Integration tests cover calculations and results after save/load. |
+| Dashboard, monthly rules, and persistence | Implemented, including wallet balances, startup generation, duplicate prevention, and binary save/load. |
+| Latest GitHub main | `e14639c`, including the Statistics date/year validation from PR #32. No open PRs at this check. |
+| Simplified UI | Implemented locally on `feature/W5-A-user-friendly-cli`; awaiting commit, team review, and merge. Includes a short first-run hint. |
+| Latest local checks | All seven C++ test programs and 40 scripted CLI scenarios passed. The revised first-run hint was also checked with empty and saved data. |
+| Remaining defects | Money totals can overflow the signed 64-bit range. Some inconsistent saved recurring records can prevent a due entry from being generated. |
+| Final submission | Final Report, Work Division, YouTube links, and a freshly extracted final package still need to be assembled or verified. |
 
-## This week: 10–15 November
+Passing current tests does not mean the two remaining defects are fixed. Record the final manual test results against the revision actually tested.
 
-These dates are targets. If a task is blocked, say what is missing and agree on a new handoff time instead of marking it done.
+## Work for each member
 
-| Member | Start here | Next step | Suggested target |
-|---|---|---|---|
-| Khôi | Ask a teammate to review the current CLI/recurring branch | Connect each new report after Tuấn's function and test are ready | Review from 10 Nov; report screens by 14–15 Nov |
-| Hoàng Anh | Add the missing `listTransactions()` definition and test it | Check recurring fields with Khôi; check invalid IDs, repeated inserts, and protected deletion | List function by 11 Nov; joint checks by 14 Nov |
-| Tuấn | Implement and test the wallet report | Add annual summary, income by source, then expense by category | Wallet 11 Nov; annual summary 12 Nov; source/category 13–14 Nov |
-| Minh | Test whether loaded dates, IDs, references, and counters are valid | Check saved recurring keys with Khôi and replacement of existing files on Windows | File-value checks 12 Nov; joint checks by 14 Nov |
-| Everyone | Try the application with the shared numbers in the test plan | Fix wrong totals, lost data, duplicates, and missing required functions | Group check on 15 Nov |
+| Member | Code and testing | Submission work |
+| --- | --- | --- |
+| Khôi | Finish manual UI checks, commit the changes, and request review. Review Dashboard behavior when fixing overflow. Check the main workflows after merge. | Combine the Final Report and Work Division, organize demo links, and prepare this week's three report files. Record the Dashboard/UI/recurring demonstration. |
+| Hoàng Anh | Review the new setup and transaction screens. Check add/edit/delete, renamed records, protected deletion, and record IDs. Help review recurring-record consistency. | Write the Master Data/Transactions explanation, record its demonstration, and send test evidence and an AI declaration. |
+| Tuấn | Fix money overflow with tests. Coordinate with Khôi on Dashboard totals and with Minh and Hoàng Anh on saved recurring-record consistency. Commit each completed fix separately. | Write the Statistics explanation, demonstrate all five reports, and send test evidence and an AI declaration. |
+| Minh | Help fix and review saved recurring records. Check save failures, corrupted files, reopening, and the final build on Windows if available. Help test a freshly extracted package. | Write the DynamicArray/Storage explanation, record save/load demonstrations, and send test evidence and an AI declaration. |
 
-One working report with a small test is a useful handoff. Tuấn does not need to wait until all four reports are finished to send the first one to Khôi.
+Keep fixes within the existing modules. Avoid adding unrelated features or rewriting working code just to change its style. If a change affects another person's module, agree on the behavior and review it together.
 
-## How to finish one task
+## Finish in this order
 
-1. Choose one function or one screen.
-2. Agree on an example input and expected result.
-3. Write and run the test.
-4. Commit the related code and test together, or make a separate test commit with a clear description.
-5. Ask one teammate to read it. Give the actual result and any remaining problem.
+1. **Fix and review:** finish the UI and the two known defects. Give each fix an input that reproduced the problem and a test showing the corrected result.
+2. **Merge and verify:** merge reviewed changes into `main`, then build and run all seven tests and the main CLI workflows on that revision.
+3. **Clean the package:** check comments, instructions, filenames, and obsolete status notes. Exclude `.git`, build outputs, personal save data, and duplicate archives from the submission copy.
+4. **Record the final application:** demonstrate every required function using the final code. Upload the videos to YouTube and check that the submitted links can be opened.
+5. **Finish documents:** combine each member's explanation, actual contribution, testing results, known limitations, and future improvements.
+6. **Extract and test:** create the final ZIP, extract it into a new folder, follow its README, and verify the documents and links before submission.
 
-Example update:
+## This week's report is still required
 
-```text
-Done: wallet report function and two-wallet test
-Result: Cash 1000/350, Bank 500/70; matches expected values
-Commit: paste the real hash
-Need: Khôi to display the returned rows
-Next: annual summary
-```
+Prepare the same three Markdown files used in previous weeks:
 
-A short message when progress changes is enough. If another person is waiting, report the blocker immediately.
+- **Weekly Report.md:** work completed this week, test results, remaining issues, and submission status.
+- **AI Usage Declaration.md:** each member's actual AI use during this reporting period, combined into one file.
+- **Git Commit Log Total.md:** cumulative project history and per-member logs, with GitHub usernames mapped to student IDs and full names.
 
-## Next week: 16–22 November
+Keep the previous template and add the readable PDF/HTML/slide versions required by the instructor. The group's current workflow uses Markdown plus PDF. Confirm the practical WeekID before naming the weekly package. Screenshots, videos, and test notes remain in Drive, organized by member and week.
 
-| Suggested dates | Team work |
-|---|---|
-| 16–17 Nov | Fix remaining required functions and rerun failed cases. Each person drafts a short explanation of their own module. |
-| 18 Nov | Khôi combines the report. Each person checks that the work division describes what they actually did. |
-| 19–20 Nov | Record demonstrations. Khôi covers Dashboard/recurring; Hoàng Anh covers records; Tuấn covers five reports; Minh covers save/load. |
-| 21 Nov | Minh and Khôi extract the final ZIP elsewhere and build it again. Everyone checks the report and actual video links. |
-| 22 Nov | Planned internal finish. Submit only according to the confirmed course instructions and deadline. |
+Each member sends Khôi a short work summary, commit/PR links, actual test results, evidence links, and their AI declaration. Record only completed work; a local change is not yet a merged feature. Keep previous weekly submissions as records of their own reporting periods.
 
-If required functions are unfinished, fix them before polishing the video or adding optional features. Record incomplete work honestly.
+## Final submission contents
 
-## Before the final ZIP
+Include the source and headers, build instructions, tests/Makefile, Final Report, Work Division, and YouTube demonstration links. Keep the weekly reporting records and evidence links accessible. The final project report and this week's progress report serve different purposes; both need to be completed.
 
-Check source/include files, README, report, work division, and working YouTube links. Include the Makefile and tests if useful. Leave out `.git`, personal save data, and generated executables. Each person needs genuine code commits from their own account and must be able to explain their part.
+Each member checks that their contribution is described accurately and prepares to explain their own code during the oral assessment.

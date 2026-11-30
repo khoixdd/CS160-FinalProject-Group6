@@ -49,6 +49,8 @@ The assignment explicitly requires edit/delete for master data. Editing/deleting
 
 The PDF's sample source tree is an example. We do not need unrelated images or sounds for a console finance application.
 
-## What is still missing?
+## Current status — 30 November 2026
 
-On the reviewed local branch, four report implementations and their menu screens remain unfinished. Other modules have working code and tests, but still need group review. Use [Test Plan](TEST_PLAN.md) to check behavior; passing current tests alone does not establish that every requirement is complete.
+All five required reports are implemented and connected to the CLI. The four additional reports were implemented by Tuấn and connected by Khôi through PRs #26 and #31. Their calculations and results after save/load are covered by the Statistics and Integration tests.
+
+The current UI branch groups all five reports under option 3. The remaining work is to review and merge the UI changes, fix money overflow and inconsistent saved recurring records, and finish the final report, work division, YouTube demonstrations, and package checks. See [Weekly Plan](WEEKLY_PLAN.md) for the current assignments.
