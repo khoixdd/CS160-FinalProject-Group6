@@ -1,107 +1,92 @@
 # Personal Finance Manager User Guide
 
-Enter one answer at each prompt and press Enter. Use `YYYY-MM-DD` for dates, such as `2026-11-13`. Enter whole VND amounts, such as `1000`.
+Enter a menu number, then press Enter. Use **0** to go back from a menu or record list. In a form, type **/back** to cancel. Invalid input is asked again; completed actions return to the Dashboard.
 
-A **wallet** holds money. An **income source** tells you where money came from, such as `Salary`. An **expense category** tells you what you spent it on, such as `Food`. An **ID** is the number the app assigns to a record. Each list has its own IDs. Use option **7** to see them.
+## Main menu
 
-## First practice run
+| Choice | Action |
+| --- | --- |
+| 1 | Add income or expense |
+| 2 | View transactions |
+| 3 | View reports |
+| 4 | Add or view monthly rules |
+| 5 | Manage wallets, income sources, and expense categories |
+| 6 | Save / retry a failed save |
+| 0 | Save and exit |
 
-This example starts with one wallet named `Khoi` and an opening balance of **2000 VND**. If you already created it, start by adding `Salary` and `Food` below. If you start with empty data, add `Khoi` first. For the expected totals, use a practice file with only these records.
+## First run: set up three records
 
-On Linux, if you built `pfm` using the README, you can start with a separate save file. Run these commands from `PersonalFinanceManager/`. Reopen the same practice folder for the restart checks.
+A **wallet** holds money, an **income source** explains where money came from, and an **expense category** explains what money was spent on.
+
+Start with an empty practice file. From the main menu, add these records one at a time:
+
+| Record | Menu choices | Name | Opening balance |
+| --- | --- | --- | --- |
+| Wallet | 5 > 1 > 1 | Cash | 2000 |
+| Income source | 5 > 2 > 1 | Salary | Not asked |
+| Expense category | 5 > 3 > 1 | Food | Not asked |
+
+`5 > 1 > 1` means choose **5**, then **1**, then **1**. The app assigns a number to each record. Choose numbers from the lists shown on your screen.
+
+To edit or delete, choose **5**, select the list, then **2 Edit** or **3 Delete**. Deleting asks for confirmation. Records used by a transaction or monthly rule cannot be deleted. When editing a wallet, its opening balance is the starting amount before transactions, not its current balance.
+
+## Add income and expense
+
+Choose **1** once for each example below. A fresh file assigns number `1` to Cash, Salary, and Food. Use the numbers actually shown in your file.
+
+| Prompt | Income | Expense |
+| --- | --- | --- |
+| Type | 1 Income | 2 Expense |
+| Wallet number | 1 (Cash) | 1 (Cash) |
+| Source or category number | 1 (Salary) | 1 (Food) |
+| Amount | 1000 | 200 |
+| Note | Test salary | Lunch |
+| Date | 2026-11-20 | 2026-11-20 |
+
+Amounts are positive whole VND: enter `1000`, not `1,000`. Dates use `YYYY-MM-DD`. Notes can be blank.
+
+The Dashboard balance becomes **3000 VND**, then **2800 VND**. Choose **2** to see both transactions and their names.
+
+## Reports
+
+Choose **3**, then one report:
+
+| Choice | Report | Input | Expected result for the example |
+| --- | --- | --- | --- |
+| 1 | Date range | From and To: 2026-11-20 | Income 1000, expense 200, net 800 |
+| 2 | By wallet | From and To: 2026-11-20 | Cash income 1000, expense 200 |
+| 3 | Yearly summary | Number of years: 1; year: 2026 | Income 1000, expense 200, net 800 |
+| 4 | Income by source | Number of years: 1; year: 2026 | Salary 1000; total 1000 |
+| 5 | Expense by category | Number of years: 1; year: 2026 | Food 200; total 200 |
+
+For several years, enter the count, then each year on its own line. Repeated years count once. A year with no activity shows zero totals. Opening balances affect the Dashboard but are not report income.
+
+## Monthly transactions
+
+1. Choose **4 > 1** to add a monthly rule.
+2. Choose Income or Expense, then select the wallet and source/category.
+3. Enter the amount and optional note.
+4. Enter a start date. Press Enter at End for no end date.
+5. Choose **4 > 2** to view the rule.
+
+Due transactions are added when you reopen the app. The start date sets the monthly day; in a shorter month, the last day is used. Reopening again in the same month does not create the same entry twice.
+
+For a practice income rule, enter **100 VND** and use the first day of the current month as the start date. Before restarting, the example balance stays **2800 VND**. After restarting, it becomes **2900 VND**. Restart again in the same month: it stays **2900 VND**.
+
+## Save and reopen
+
+Changes save automatically. **6** saves again; **0** saves and exits. Data is stored in `data/finance.bin`, relative to the folder where you run the app. Reopen from that same folder.
+
+If saving fails, the app shows **Not saved**. Keep the app open, fix access to the save location, and choose **6**. If saving still fails when choosing **0**, the app stays open so you can retry. If loading fails, the app stops without overwriting the file; restore a valid backup before reopening.
+
+## Keep practice data separate
+
+Build from `PersonalFinanceManager/` with `make`, then run these Linux commands from that folder:
 
 ```bash
 mkdir -p build/cli-practice
 cd build/cli-practice
-../../pfm
+../pfm
 ```
 
-### 1. Manage wallets, sources, and categories
-
-Choose **1** once for each record. The `Type` prompt selects the list. The `Action` prompt selects what to do to that list.
-
-| Prompt | Add a wallet | Add an income source | Add an expense category |
-|---|---|---|---|
-| `Choose` | `1` | `1` | `1` |
-| `Type` | `1` | `2` | `3` |
-| `Action` | `1` | `1` | `1` |
-| `Name` | `Khoi` | `Salary` | `Food` |
-| `Opening balance` | `2000` | | |
-
-The app prints `Record updated.` and returns to the Dashboard after each add. The opening balance appears on the Dashboard immediately.
-
-To **edit**, choose the list and action `2`, enter the record ID, and enter its new details. To **delete**, choose action `3` and enter the ID. A wallet, source, or category referenced by a transaction or rule stays in the list. To cancel at the `Action` prompt, enter `0`.
-
-### 7. List master data
-
-Choose **7** to see all wallets, income sources, and expense categories. In a fresh practice file you should see wallet `1: Khoi`, source `1: Salary`, and category `1: Food`. Use the IDs shown on your own screen.
-
-If a required list is empty, the app tells you which record to add and returns to the Dashboard. Add it through option **1**, then choose **7** to find its ID before trying option **3** again.
-
-### 3. Add income or expense
-
-Choose **3** once for the income and again for the expense. The example uses ID `1` from each list.
-
-| Prompt | Income example | Expense example |
-|---|---|---|
-| `Choose` | `3` | `3` |
-| `Type` | `1` | `2` |
-| `Wallet ID` | `1` | `1` |
-| `Source ID` or `Category ID` | Salary ID `1` | Food ID `1` |
-| `Amount` | `1000` | `200` |
-| `Description` | `Test salary` | `Lunch` |
-| `Date` | `2026-11-13` | `2026-11-13` |
-
-Type only the number at the ID prompt. The Dashboard should show **3000 VND** after the income and **2800 VND** after the expense.
-
-### 5. List transactions
-
-Choose **5**. Look for the `1000 VND` income with wallet `Khoi` and source `Salary`, and the `200 VND` expense with wallet `Khoi` and category `Food`. Both should have the date and description you entered.
-
-### 2. See a date-range summary
-
-Choose **2** and enter `2026-11-13` at both `From` and `To`. Both dates are included, so this selects that one day. Before adding a recurring entry, the result should be:
-
-```text
-Income: 1000 VND
-Expense: 200 VND
-Net: 800 VND
-```
-
-The report adds the transactions in the selected range. The Dashboard also includes the starting `2000 VND` in the wallet, which gives a total balance of `2800 VND`. If you enter `2026 11 13` or a reversed range, the app reports the problem and returns to the Dashboard.
-
-### 9. More statistics
-
-Choose **9**, then choose one report. The app returns to the Dashboard when the report finishes.
-
-| Report choice | What to enter | Expected result for the practice data before recurring |
-|---|---|---|
-| `1` Income and expense by wallet | From `2026-11-13`, To `2026-11-13` | Khoi income `1000`, expense `200`; totals `1000` and `200` |
-| `2` Yearly income, expense, and net | Year count `1`, then year `2026` | Income `1000`, expense `200`, net `800` |
-| `3` Yearly income by source | Year count `1`, then year `2026` | Salary `1000`; total income `1000` |
-| `4` Yearly expense by category | Year count `1`, then year `2026` | Food `200`; total expense `200` |
-| `0` Return to Dashboard | No further input | The main menu appears |
-
-To try multiple years, choose report `2`, enter year count `3`, then enter `2025`, `2026`, and `2026` on separate lines. The selected years should display as `2025 2026`. With this practice data, 2025 has zero totals and 2026 has income `1000`, expense `200`, and net `800`. The combined totals are also `1000`, `200`, and `800`.
-
-Enter a real calendar year from `1` to `9999`. A year without matching transactions has zero totals. Wallets, sources, and categories with no matching activity also show zero amounts. Opening balances contribute to the Dashboard balance and are excluded from these report totals.
-
-### 4. Add a monthly recurring rule
-
-Choose **4**. For a practice monthly income, select type `1`, wallet `1`, and the ID of `Salary`. Enter `100` as the amount and `Monthly test income` as the description. Use the first day of the current month on your computer as the start date. For November 2026, enter `2026-11-01`. Press Enter at `End date` to leave it open.
-
-The Dashboard should still show **2800 VND**. The app checks for due monthly entries when it starts.
-
-### 6. List recurring rules
-
-Choose **6**. Look for the monthly income rule for `100 VND`, the wallet and source, the start date, and `End: none`. Use this screen to check the rule before restarting.
-
-### 8. Retry saving
-
-If the app reports a save failure, fix the problem with the save folder, then choose **8**. A successful retry prints `Data saved.`. You can also choose **8** during practice to check that the current data saves successfully.
-
-### 0. Save and exit
-
-Choose **0** and look for `Data saved.`. Reopen the app from the same folder while the practice rule is due. The first reopen should print `Generated 1 recurring transaction(s).` and show **2900 VND**. Choose **5** to see the generated entry.
-
-Exit with **0** and reopen again in the same month. The balance should still be **2900 VND**, with one generated entry for the rule that month. You can also try opening again after changing a record and check that the saved change is still there.
+Reopen that same practice folder for save/load checks. Its save file is separate from your usual data.
