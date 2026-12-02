@@ -15,7 +15,11 @@ Each C++ test is a separate executable. Run one integration test at a time. It u
 
 For a single test, use `make build/test_recurring` and then `./build/test_recurring`. See [CLI Checks](CLI_TEST_CASES.md) for menu tests.
 
-On 30 November 2026, all seven existing C++ test programs passed locally. All five reports are implemented, connected to the CLI, and covered by Statistics and Integration tests, including results after save/load. The UI branch also passed 40 scripted CLI scenarios. These results do not establish that every boundary or final-package check below is complete; money overflow and inconsistent saved recurring records still need fixes.
+On 30 November 2026, all seven existing C++ test programs passed locally. All five reports are implemented, connected to the CLI, and covered by Statistics and Integration tests, including results after save/load. The UI branch also passed 40 scripted CLI scenarios. The subsequent boundary fixes are recorded below.
+
+On 2 December, all seven test programs also passed in an isolated copy of PR #34 at `55431e0`, with no compiler warnings. An additional boundary check confirmed that Statistics rejects overflowing totals while Dashboard still overflowed. PR #34 was then merged as `59f8154`.
+
+On `fix/W5-A-dashboard-overflow`, based on `59f8154`, the new Dashboard suite has 12 check groups. All eight C++ test programs passed. Dashboard and Integration tests plus 16 CLI scenarios also passed with undefined-behavior checking. These cover exact limits, wallet and combined-total overflow/underflow, safe reopening, report limit messages, and recurring duplicate prevention. The fix is local and not yet merged; saved recurring-record consistency remains Minh's task.
 
 ## Shared example data
 
@@ -90,7 +94,7 @@ These expectations use our current month-end/no-backfill choices in [Team Choice
 | T31 | Inspect real GitHub contributions | Each member has code commits from their own account | Everyone |
 | T32 | Extract final ZIP elsewhere, build it, open report/work division/video links | Package is complete and works; no personal save file included | Khôi + Minh |
 
-T28 needs code review as well as functional tests; a passing normal run alone cannot prove there are no memory leaks. Existing Storage tests cover invalid values, repeated IDs, missing references, and counters. The remaining recurring-record consistency issue belongs to Tuấn's follow-up work with Minh and Hoàng Anh.
+T28 needs code review as well as functional tests; a passing normal run alone cannot prove there are no memory leaks. Existing Storage tests cover invalid values, repeated IDs, missing references, and counters. Minh leads the remaining recurring-record consistency fix, with Hoàng Anh reviewing record validation and Khôi checking restart behavior.
 
 ## Save the actual result
 

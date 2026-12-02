@@ -49,8 +49,10 @@ The assignment explicitly requires edit/delete for master data. Editing/deleting
 
 The PDF's sample source tree is an example. We do not need unrelated images or sounds for a console finance application.
 
-## Current status — 30 November 2026
+## Current status — 2 December 2026
 
 All five required reports are implemented and connected to the CLI. The four additional reports were implemented by Tuấn and connected by Khôi through PRs #26 and #31. Their calculations and results after save/load are covered by the Statistics and Integration tests.
 
-The current UI branch groups all five reports under option 3. The remaining work is to review and merge the UI changes, fix money overflow and inconsistent saved recurring records, and finish the final report, work division, YouTube demonstrations, and package checks. See [Weekly Plan](WEEKLY_PLAN.md) for the current assignments.
+PR #33 merged the simplified UI, which groups all five reports under option 3. PR #34 merged Tuấn's report overflow checks. Khôi's Dashboard overflow handling and clear report errors are implemented and tested locally on `fix/W5-A-dashboard-overflow`, awaiting review and merge. Minh owns the remaining saved recurring-record consistency fix.
+
+This week focuses on completing code and tests, alongside the weekly report. Video recording moves to next week, followed by final report, work division, and package checks. See [Weekly Plan](WEEKLY_PLAN.md) for the current assignments.

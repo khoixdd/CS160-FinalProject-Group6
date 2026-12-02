@@ -110,4 +110,4 @@ A date has year, month, and day. A string has a 32-bit length followed by its ch
 
 The header is 48 bytes. Limits are in `Storage.h`. Helpers in `Storage.cpp` handle the byte operations; do not copy them into CLI code. Saving uses a temporary file before replacing the target. Verify replacement on Windows as well as Linux.
 
-The loader checks the file structure, sizes, dates, IDs, references, and counters. A remaining issue is accepting some generated transactions whose date, amount, or recorded month disagrees with their recurring rule. Tuấn and the affected module owners are following up on this issue. Read [Team Choices](DECISIONS.md) before changing the format or policies.
+The loader checks the file structure, sizes, dates, IDs, references, and counters. A remaining issue is accepting some generated transactions whose date, amount, or recorded month disagrees with their recurring rule. Minh leads this fix; Hoàng Anh reviews record validation and Khôi checks restart behavior. Read [Team Choices](DECISIONS.md) before changing the format or policies.
