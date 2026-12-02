@@ -1,6 +1,19 @@
 #include "Statistics.h"
 #include "DateUtils.h"
+#include <limits>
+static bool checkedAdd(std::int64_t a, std::int64_t b, std::int64_t& out) {
+    if (b > 0 && a > std::numeric_limits<std::int64_t>::max() - b) return false;
+    if (b < 0 && a < std::numeric_limits<std::int64_t>::min() - b) return false;
+    out = a + b;
+    return true;
+}
 
+static bool checkedSub(std::int64_t a, std::int64_t b, std::int64_t& out) {
+    if (b < 0 && a > std::numeric_limits<std::int64_t>::max() + b) return false;
+    if (b > 0 && a < std::numeric_limits<std::int64_t>::min() + b) return false;
+    out = a - b;
+    return true;
+}
 // Returns true if a is earlier than or equal to b (year, then month, then day).
 // Returns true if both dates are valid calendar dates and from <= to.
 static bool isValidDateRange(const Date& from, const Date& to) {
@@ -24,12 +37,21 @@ bool summarizeRange(const AppState& state, const Date& from,
             continue;
         }
         if (t.kind == TransactionKind::Income) {
-            out.income += t.amount;
+            if (!checkedAdd(out.income, t.amount, out.income)) {
+                out = MoneySummary();
+                return false;
+            }
         } else {
-            out.expense += t.amount;
+            if (!checkedAdd(out.expense, t.amount, out.expense)) {
+                out = MoneySummary();
+                return false;
+            }
         }
     }
-    out.net = out.income - out.expense;
+    if (!checkedSub(out.income, out.expense, out.net)) {
+        out = MoneySummary();
+        return false;
+    }
     return true;
 }
 
@@ -79,9 +101,15 @@ bool summarizeByWallet(const AppState& state, const Date& from, const Date& to, 
             WalletSummary& row = out.at(r);
             if (row.walletId != t.walletId) continue;
             if (t.kind == TransactionKind::Income) {
-                row.income += t.amount;
+                if (!checkedAdd(row.income, t.amount, row.income)) {
+                    out = DynamicArray<WalletSummary>();
+                    return false;
+                }
             } else {
-                row.expense += t.amount;
+                if (!checkedAdd(row.expense, t.amount, row.expense)) {
+                    out = DynamicArray<WalletSummary>();
+                    return false;
+                }
             }
             break; // wallet IDs are unique, so stop looking
         }
@@ -101,12 +129,21 @@ bool summarizeYears(const AppState& state, const int* years, int yearCount, Mone
             continue;
         }
         if (t.kind == TransactionKind::Income) {
-            out.income += t.amount;
+            if (!checkedAdd(out.income, t.amount, out.income)) {
+                out = MoneySummary();
+                return false;
+            }
         } else {
-            out.expense += t.amount;
+            if (!checkedAdd(out.expense, t.amount, out.expense)) {
+                out = MoneySummary();
+                return false;
+            }
         }
     }
-    out.net = out.income - out.expense;
+    if (!checkedSub(out.income, out.expense, out.net)) {
+        out = MoneySummary();
+        return false;
+    }
     return true;
 }
 
@@ -128,7 +165,10 @@ bool incomeBySource(const AppState& state, const int* years, int yearCount, Dyna
         if (!isYearSelected(years, yearCount, t.date.year)) continue;
         for (int r = 0; r < out.size(); ++r) {
             if (out.at(r).sourceId == t.referenceId) {
-                out.at(r).total += t.amount;
+                if (!checkedAdd(out.at(r).total, t.amount, out.at(r).total)) {
+                    out = DynamicArray<SourceTotal>();
+                    return false;
+                }
                 break;
             }
         }
@@ -155,7 +195,10 @@ bool expenseByCategory(const AppState& state, const int* years, int yearCount,
         if (!isYearSelected(years, yearCount, t.date.year)) continue;
         for (int r = 0; r < out.size(); ++r) {
             if (out.at(r).categoryId == t.referenceId) {
-                out.at(r).total += t.amount;
+                if (!checkedAdd(out.at(r).total, t.amount, out.at(r).total)) {
+                    out = DynamicArray<CategoryTotal>();
+                    return false;
+                }
                 break;
             }
         }
