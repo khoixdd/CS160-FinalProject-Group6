@@ -1,6 +1,6 @@
 # Code Completion and Submission Plan
 
-Updated **2 December 2026**. This week, finish code and testing. **Record the demo next week. The weekly report is still required this week.** Check the course announcement for the official submission deadline and ZIP name.
+Updated **3 December 2026**. This week, finish code and testing. **Record the demo next week. The weekly report is still required this week.** Check the course announcement for the official submission deadline and ZIP name.
 
 ## Current status
 
@@ -8,7 +8,7 @@ Updated **2 December 2026**. This week, finish code and testing. **Record the de
 | --- | --- |
 | Required features | All implemented: setup records, transactions, Dashboard, monthly rules, binary storage, and five reports. |
 | GitHub main | `59f8154`. PR #33 merged the simplified UI; PR #34 merged the Statistics overflow fix. |
-| Khôi's current branch | `fix/W5-A-dashboard-overflow`, based on main. Dashboard overflow checks, clear report errors, and tests are implemented locally; not committed or merged yet. |
+| Khôi's current branch | `fix/W5-A-dashboard-overflow`, based on main. Dashboard overflow checks, report errors, and tests have been committed and pushed. Ready for team review; not yet merged. |
 | Latest checks | All eight C++ test programs passed. The new Dashboard suite has 12 check groups. Dashboard, Integration, and 16 CLI scenarios also passed with undefined-behavior checking. |
 | Remaining defect | Saved generated transactions can disagree with their monthly rule. Minh is the primary owner of this Storage fix. |
 | Video and final package | Shared script prepared. Record and assemble the final submission next week, after code is stable. |
@@ -17,9 +17,9 @@ Updated **2 December 2026**. This week, finish code and testing. **Record the de
 
 **Files:** `Dashboard.h`, `Dashboard.cpp`, `main.cpp`, `test_dashboard.cpp`, and `test_integration.cpp` inside `PersonalFinanceManager/`.
 
-- Completed locally: check wallet and combined balances before arithmetic can overflow. Failed calculations return false and clear the output; the screen shows `balance limit exceeded`.
-- Completed locally: report errors explain that totals exceed the supported range. The wallet report checks its combined total before displaying rows.
-- Next: commit these changes, request review, and merge after approval. After Minh's fix is merged, rerun all tests and the main CLI workflows on the agreed main revision.
+- Implemented and pushed: check wallet and combined balances before arithmetic can overflow. Failed calculations return false and clear the output; the screen shows `balance limit exceeded`.
+- Implemented and pushed: report errors explain that totals exceed the supported range. The wallet report checks its combined total before displaying rows.
+- Next: open the PR, request review, and merge after approval. After Minh's fix is merged, rerun all tests and the main CLI workflows on the agreed main revision.
 - Combine this week's Weekly Report, AI Usage Declaration, and Git Commit Log Total.
 
 **Hand over:** the PR, test results, and a short explanation of the changed Dashboard interface. Balance functions now return `bool` and receive an output reference, like the existing report and record APIs.
@@ -82,6 +82,6 @@ Keep the instructor-required readable versions alongside the Markdown files; the
 
 ## Next week: demo and final submission
 
-Use the [shared demo script](DEMO_SCRIPT.md). Each member prepares and verifies their module's content; one person can operate and narrate the video. Upload to YouTube and check the submitted link.
+Each member prepares and verifies their module's demo content; one person can operate and narrate the shared video. Upload to YouTube and check the submitted link.
 
 Complete the Final Report and Work Division, then assemble source, headers, build instructions, tests/Makefile, documents, and demo links. Exclude `.git`, generated executables, personal save data, and duplicate archives from the submission copy. Khôi and Minh extract the final ZIP elsewhere and check that it builds and runs from the supplied instructions.

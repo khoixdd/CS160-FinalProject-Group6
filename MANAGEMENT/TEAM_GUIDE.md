@@ -29,7 +29,7 @@ Read `Models.h` and `AppState.h`, then follow `main.cpp` from the bottom.
 - Load saved data before checking recurring rules. Save new transactions before showing the Dashboard.
 - A monthly rule needs a valid wallet, source/category, amount, and start date. Check the saved rule ID, year, and month before adding an occurrence.
 
-**Next work:** the Dashboard overflow fix and clear report failure messages are implemented locally with tests. Commit and request review, then rerun the main workflows after the remaining fixes are merged. Combine this week's report. Prepare the final submission and shared video next week using [Demo Script](DEMO_SCRIPT.md).
+**Next work:** the Dashboard overflow fix and clear report failure messages are implemented with tests on `fix/W5-A-dashboard-overflow`. The branch has been pushed for team review. Rerun the main workflows after the remaining fixes are merged and combine this week's report. Prepare the final submission and shared video next week.
 
 The Dashboard calculation functions now return `bool` and use an output reference. On failure the output is zeroed, but the UI displays a limit message rather than showing zero as a valid balance. All existing project callers have been updated.
 
