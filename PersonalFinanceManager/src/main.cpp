@@ -456,7 +456,7 @@ void rangeScreen(const AppState& state) {
     }
     MoneySummary summary;
     if (!summarizeRange(state, from, to, summary)) {
-        std::cout << "Could not calculate report.\n";
+        std::cout << "Report total exceeds supported range.\n";
         return;
     }
     std::cout << "Income: " << summary.income << " VND\nExpense: " << summary.expense
@@ -471,8 +471,10 @@ void walletReportScreen(const AppState& state) {
         return;
     }
     DynamicArray<WalletSummary> rows;
-    if (!summarizeByWallet(state, from, to, rows)) {
-        std::cout << "Start date must not be after end date.\n";
+    MoneySummary total;
+    if (!summarizeByWallet(state, from, to, rows) ||
+        !summarizeRange(state, from, to, total)) {
+        std::cout << "Report total exceeds supported range.\n";
         return;
     }
     std::cout << "\nIncome and expense by wallet\n";
@@ -491,11 +493,8 @@ void walletReportScreen(const AppState& state) {
         std::cout << " | Income: " << row.income << " VND"
                   << " | Expense: " << row.expense << " VND\n";
     }
-    MoneySummary total;
-    if (summarizeRange(state, from, to, total)) {
-        std::cout << "Total income: " << total.income << " VND\n"
-                  << "Total expense: " << total.expense << " VND\n";
-    }
+    std::cout << "Total income: " << total.income << " VND\n"
+              << "Total expense: " << total.expense << " VND\n";
 }
 
 void yearlyReportScreen(const AppState& state, int reportType) {
@@ -541,7 +540,7 @@ void yearlyReportScreen(const AppState& state, int reportType) {
     std::cout << '\n';
     MoneySummary total;
     if (!summarizeYears(state, years, selectedCount, total)) {
-        std::cout << "Could not calculate the selected years.\n";
+        std::cout << "Report total exceeds supported range.\n";
         delete[] years;
         return;
     }
@@ -550,7 +549,7 @@ void yearlyReportScreen(const AppState& state, int reportType) {
             MoneySummary row;
             // The address of one array element supplies a one-year selection.
             if (!summarizeYears(state, &years[i], 1, row)) {
-                std::cout << "Could not calculate the yearly summary.\n";
+                std::cout << "Report total exceeds supported range.\n";
                 delete[] years;
                 return;
             }
@@ -565,7 +564,7 @@ void yearlyReportScreen(const AppState& state, int reportType) {
     } else if (reportType == 3) {
         DynamicArray<SourceTotal> rows;
         if (!incomeBySource(state, years, selectedCount, rows)) {
-            std::cout << "Could not calculate income by source.\n";
+            std::cout << "Report total exceeds supported range.\n";
             delete[] years;
             return;
         }
@@ -587,7 +586,7 @@ void yearlyReportScreen(const AppState& state, int reportType) {
     } else if (reportType == 4) {
         DynamicArray<CategoryTotal> rows;
         if (!expenseByCategory(state, years, selectedCount, rows)) {
-            std::cout << "Could not calculate expenses by category.\n";
+            std::cout << "Report total exceeds supported range.\n";
             delete[] years;
             return;
         }
