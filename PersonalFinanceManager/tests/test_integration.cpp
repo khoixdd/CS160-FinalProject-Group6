@@ -75,7 +75,8 @@ int main() {
     if (loadState(state, testFile) != LoadStatus::NotFound) {
         return failTest("Expected no existing save file", testFile);
     }
-    if (calculateTotalBalance(state) != 0) {
+    std::int64_t totalBalance;
+    if (!calculateTotalBalance(state, totalBalance) || totalBalance != 0) {
         return failTest("Empty Dashboard should have balance 0", testFile);
     }
     std::cout << "Test 1 passed: empty application\n";
@@ -107,9 +108,10 @@ int main() {
     }
     std::cout << "Test 3 passed: date-range summary\n";
 
-    if (calculateWalletBalance(state, state.wallets.at(0)) != 750 ||
-        calculateWalletBalance(state, state.wallets.at(1)) != 480 ||
-        calculateTotalBalance(state) != 1230) {
+    std::int64_t cashBalance, bankBalance;
+    if (!calculateWalletBalance(state, state.wallets.at(0), cashBalance) || cashBalance != 750 ||
+        !calculateWalletBalance(state, state.wallets.at(1), bankBalance) || bankBalance != 480 ||
+        !calculateTotalBalance(state, totalBalance) || totalBalance != 1230) {
         return failTest("Expected Cash 750, Bank 480, total 1230", testFile);
     }
     showDashboard(state);
@@ -155,7 +157,7 @@ int main() {
     }
     if (loaded.transactions.size() != 6 || loaded.recurringRules.size() != 1 ||
         loaded.nextTransactionId != state.nextTransactionId ||
-        calculateTotalBalance(loaded) != 1530) {
+        !calculateTotalBalance(loaded, totalBalance) || totalBalance != 1530) {
         return failTest("Records, counter, or balances changed after loading", testFile);
     }
     std::cout << "Test 7 passed: recurring transaction survives save/load\n";
@@ -171,7 +173,8 @@ int main() {
     }
     AppState restarted;
     if (loadState(restarted, testFile) != LoadStatus::Loaded ||
-        restarted.transactions.size() != 7 || calculateTotalBalance(restarted) != 1830) {
+        restarted.transactions.size() != 7 ||
+        !calculateTotalBalance(restarted, totalBalance) || totalBalance != 1830) {
         return failTest("March transaction was not preserved", testFile);
     }
     std::cout << "Test 8 passed: no duplicates and correct next-month balance\n";
