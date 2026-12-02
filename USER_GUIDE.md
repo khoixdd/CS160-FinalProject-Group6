@@ -61,6 +61,8 @@ Choose **3**, then one report:
 
 For several years, enter the count, then each year on its own line. Repeated years count once. A year with no activity shows zero totals. Opening balances affect the Dashboard but are not report income.
 
+If an amount calculation exceeds the supported range, the Dashboard shows `balance limit exceeded` or a report shows `Report total exceeds supported range.` The app keeps the records and does not display a wrapped or partial total. A smaller date/year selection may allow a report to be calculated.
+
 ## Monthly transactions
 
 1. Choose **4 > 1** to add a monthly rule.
