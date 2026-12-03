@@ -11,7 +11,9 @@ stage_dir=$(mktemp -d "$output_root/.package-XXXXXX")
 trap 'rm -rf "$stage_dir"' EXIT
 
 git archive --format=tar --prefix=Group06/ "$revision" \
-    README.md USER_GUIDE.md PersonalFinanceManager docs scripts \
+    README.md USER_GUIDE.md docs scripts \
+    PersonalFinanceManager/src PersonalFinanceManager/include \
+    PersonalFinanceManager/tests PersonalFinanceManager/Makefile \
     MANAGEMENT/ARCHITECTURE.md MANAGEMENT/CLI_TEST_CASES.md \
     MANAGEMENT/CODING_RULES.md MANAGEMENT/DECISIONS.md \
     MANAGEMENT/REQUIREMENTS.md MANAGEMENT/TEAM_GUIDE.md \

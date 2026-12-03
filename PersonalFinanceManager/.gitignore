@@ -1,16 +1,13 @@
-# Generated files for the C++ application.
+# Build output and local runtime data.
 /build/
 /data/
+/pfm
+*.exe
+*.o
+*.out
+*.log
 *.dat
 *.bin
 *.tmp
-*.o
-*.exe
-*.out
-*.log
-# Project documents live in ../MANAGEMENT/ and ../docs/.
-*.md
-*.pdf
-*.zip
+*.bak
 .DS_Store
-/pfm

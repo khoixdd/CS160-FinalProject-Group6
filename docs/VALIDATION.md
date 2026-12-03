@@ -58,6 +58,14 @@ Each scenario ran against the actual executable with separate practice data.
 
 The shared Storage fixture contains two monthly rules. `testMonthEndRecurringRoundTrip()` prepared a saved February entry for one rule but expected no new entries even though the other rule was due. The final correction isolates the day-31 rule. It retains the expected count of zero and checks that every state field remains unchanged after generation.
 
+## Submission Cleanup Review
+
+PR #38 is merged into main at `55d823b`. The later cleanup removes outdated planning/approval comments and commented-out preprocessor lines, fixes one indentation block, and narrows the package inputs to source, headers, tests, and the Makefile. The executable C++ tokens of all 29 source/header files match merged main; application behavior and the binary format are unchanged.
+
+The updated README follows the supplied project-overview layout. Build/runtime files remain ignored; Markdown, PDF, and ZIP files are no longer broadly ignored inside the application folder. No tracked application file is a generated executable, personal save, temporary file, or forbidden STL collection container.
+
+A new clean build after cleanup passed all eight suites and the header check with no compiler warnings. All eight CLI scenarios also passed. The final extracted-package checks and exact archive revision are recorded in the local handoff logs and `SOURCE_REVISION.txt`.
+
 ## Package Verification
 
 The release source archive is built from explicitly selected tracked files. Extraction checks confirm that it contains source, headers, tests, build instructions, and final report/work-division/checklist documents. Executables, `.git`, personal save data, private notes, and duplicate weekly archives are excluded.

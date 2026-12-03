@@ -14,7 +14,6 @@ static bool checkedSub(std::int64_t a, std::int64_t b, std::int64_t& out) {
     out = a - b;
     return true;
 }
-// Returns true if a is earlier than or equal to b (year, then month, then day).
 // Returns true if both dates are valid calendar dates and from <= to.
 static bool isValidDateRange(const Date& from, const Date& to) {
     return isValidDate(from) && isValidDate(to) && compareDates(from, to) <= 0;
@@ -78,7 +77,7 @@ static bool isYearSelectionValid(const int* years, int yearCount) {
     return true;
 }
 
-// W2-C-02: one row per wallet, in the same order as state.wallets.
+// One row per wallet, in the same order as state.wallets.
 // A wallet with no transactions in the range still gets a row of 0 / 0.
 bool summarizeByWallet(const AppState& state, const Date& from, const Date& to, DynamicArray<WalletSummary>& out) {
     out = DynamicArray<WalletSummary>();
@@ -117,7 +116,7 @@ bool summarizeByWallet(const AppState& state, const Date& from, const Date& to, 
     return true;
 }
 
-// W2-C-03: income / expense / net for all transactions in the selected years.
+// Income / expense / net for all transactions in the selected years.
 bool summarizeYears(const AppState& state, const int* years, int yearCount, MoneySummary& out) {
     out = MoneySummary();
     if (!isYearSelectionValid(years, yearCount)) {
@@ -147,7 +146,7 @@ bool summarizeYears(const AppState& state, const int* years, int yearCount, Mone
     return true;
 }
 
-// W3-C-01: one row per income source (same order as state.incomeSources).
+// One row per income source, in the same order as state.incomeSources.
 // A source with no income in the selected years gets total 0.
 bool incomeBySource(const AppState& state, const int* years, int yearCount, DynamicArray<SourceTotal>& out) {
     out = DynamicArray<SourceTotal>();
@@ -176,7 +175,7 @@ bool incomeBySource(const AppState& state, const int* years, int yearCount, Dyna
     return true;
 }
 
-// W3-C-02: one row per expense category (same order as state.categories).
+// One row per expense category, in the same order as state.categories.
 // A category with no expense in the selected years gets total 0.
 bool expenseByCategory(const AppState& state, const int* years, int yearCount,
                        DynamicArray<CategoryTotal>& out) {

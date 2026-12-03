@@ -3,7 +3,7 @@
 **Group 06 — Personal Finance Manager**<br>
 **Updated:** 3 December 2026
 
-Code checks are complete on `1761ad6`. The source package can be prepared now; the final upload still needs the items marked below.
+Code checks passed on `1761ad6`, merged into main through PR #38 at `55d823b`. The subsequent comment/format cleanup preserves the executable C++ tokens and passes the same eight test programs. The source package can be prepared now; the final upload still needs the items marked below.
 
 ## Package Contents
 
@@ -37,7 +37,7 @@ This requires Git, tar, zip, and sha256sum. The source ZIP and checksum are writ
 
 ## Before Upload
 
-1. Merge the reviewed final correction and documents into main. Record the final revision.
+1. PR #38 is merged. Review/merge the final README and submission cleanup, then record the revision used for the upload.
 2. Extract the source ZIP in a new folder. From `PersonalFinanceManager/`, run `make` and `make test`; run `./build/pfm` with fresh data.
 3. On Windows, follow the README build command and check save/reopen, including replacement of an existing save.
 4. Record the shared demonstration covering every required function, upload to YouTube, and check viewer access.

@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <string>
 
-// W1-A-02: Confirm every field with B/C/D before implementing modules.
+// Calendar date used by transactions and monthly rules.
 struct Date {
     int year = 0;
     int month = 0;
@@ -18,7 +18,7 @@ enum class TransactionKind : std::int32_t {
 struct Wallet {
     int id = 0;
     std::string name;
-    std::int64_t openingBalance = 0; // Team-added field; needs approval.
+    std::int64_t openingBalance = 0; // Starting amount before recorded transactions.
 };
 struct ExpenseCategory {
     int id = 0;
