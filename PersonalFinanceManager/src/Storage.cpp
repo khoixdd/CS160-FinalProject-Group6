@@ -414,6 +414,12 @@ bool hasValidReferences(const AppState& state) {
           || t.occurrenceMonth > 12) {
           return false;
       }
+        if (t.kind != rule->kind
+            || t.walletId != rule->walletId
+            || t.referenceId != rule->referenceId
+            || t.amount != rule->amount) {
+            return false;
+        }
 
         keys[keyCount++] =
             (static_cast<std::int64_t>(t.recurringRuleId) * 10000
