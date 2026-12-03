@@ -420,6 +420,17 @@ bool hasValidReferences(const AppState& state) {
             || t.amount != rule->amount) {
             return false;
         }
+        Date expectedDate{t.occurrenceYear, t.occurrenceMonth, rule->startDate.day};
+        const int lastDay = daysInMonth(t.occurrenceYear, t.occurrenceMonth);
+        if (expectedDate.day > lastDay) {
+            expectedDate.day = lastDay;
+        }
+
+        if (compareDates(t.date, expectedDate) != 0
+            || compareDates(expectedDate, rule->startDate) < 0
+            || (rule->hasEndDate && compareDates(expectedDate, rule->endDate) > 0)) {
+            return false;
+        }
 
         keys[keyCount++] =
             (static_cast<std::int64_t>(t.recurringRuleId) * 10000
