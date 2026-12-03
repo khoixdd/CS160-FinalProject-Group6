@@ -810,6 +810,43 @@ static void testOverflowRejected() {
     CHECK_EQ(ct.size(), 0);
 }
 
+static void testExpenseOnlyOverflowRejected() {
+    const std::int64_t big = std::numeric_limits<std::int64_t>::max() - 10;
+
+    AppState s;
+    Wallet w; w.id = 1; w.name = "Cash"; w.openingBalance = 0;
+    s.wallets.pushBack(w);
+    ExpenseCategory cat; cat.id = 1; cat.name = "Food";
+    s.categories.pushBack(cat);
+
+    // Chỉ có Expense bị tràn để không bị dừng sớm ở bước cộng Income.
+    addTx(s, 1, 2026, 1, 3, TransactionKind::Expense, 1, 1, big);
+    addTx(s, 2, 2026, 1, 4, TransactionKind::Expense, 1, 1, 20);
+
+    Date from{2026, 1, 1};
+    Date to{2026, 1, 31};
+    int years[] = {2026};
+
+    MoneySummary ms;
+    CHECK_EQ(summarizeRange(s, from, to, ms), false);
+    CHECK_EQ(ms.income, 0);
+    CHECK_EQ(ms.expense, 0);
+    CHECK_EQ(ms.net, 0);
+
+    CHECK_EQ(summarizeYears(s, years, 1, ms), false);
+    CHECK_EQ(ms.income, 0);
+    CHECK_EQ(ms.expense, 0);
+    CHECK_EQ(ms.net, 0);
+
+    DynamicArray<WalletSummary> ws;
+    CHECK_EQ(summarizeByWallet(s, from, to, ws), false);
+    CHECK_EQ(ws.size(), 0);
+
+    DynamicArray<CategoryTotal> ct;
+    CHECK_EQ(expenseByCategory(s, years, 1, ct), false);
+    CHECK_EQ(ct.size(), 0);
+}
+
 int main() {
     testFixtureIsConsistent();
     testRangeInclusive();
@@ -833,6 +870,7 @@ int main() {
     testLargeAmountsRangeAndWallet();
     testLargeAmountsAnnualAndBreakdowns();
     testOverflowRejected();
+    testExpenseOnlyOverflowRejected();
     if (failures == 0) std::cout << "test_statistics: all checks passed\n";
     return failures == 0 ? 0 : 1;
 }
