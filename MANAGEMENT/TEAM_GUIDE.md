@@ -4,7 +4,7 @@ This guide is for our first group C++ project. Read your own section first, then
 
 The README summarizes the project and build steps. The User Guide explains the application in detail. These management documents explain how we build it together.
 
-**Status, 2 December 2026:** All five reports and their CLI screens are implemented. PR #33 merged the simplified UI and PR #34 merged the Statistics overflow fix. Khôi's Dashboard fix is implemented locally on `fix/W5-A-dashboard-overflow`; Minh owns the remaining Storage consistency fix. This week's report is still required; video recording is next week. See [Weekly Plan](WEEKLY_PLAN.md) for exact steps and handovers.
+**Status, 3 December 2026:** All five reports and their CLI screens are implemented. PRs #33, #34, and #35 merged the UI, Statistics overflow fix, and Khôi's Dashboard/report-error fixes. Tuấn now leads the remaining Statistics tests and Storage consistency fix. Minh and Hoàng Anh review and test; Khôi checks final integration. This week's report is still required; video recording is next week. See [Weekly Plan](WEEKLY_PLAN.md) for exact steps and handovers.
 
 ## Who does what?
 
@@ -29,7 +29,7 @@ Read `Models.h` and `AppState.h`, then follow `main.cpp` from the bottom.
 - Load saved data before checking recurring rules. Save new transactions before showing the Dashboard.
 - A monthly rule needs a valid wallet, source/category, amount, and start date. Check the saved rule ID, year, and month before adding an occurrence.
 
-**Next work:** the Dashboard overflow fix and clear report failure messages are implemented with tests on `fix/W5-A-dashboard-overflow`. The branch has been pushed for team review. Rerun the main workflows after the remaining fixes are merged and combine this week's report. Prepare the final submission and shared video next week.
+**Next work:** the Dashboard overflow fix and clear report failure messages are merged through PR #35. Rerun the main workflows after Tuấn's remaining fixes are merged and combine this week's report. Prepare the final submission and shared video next week.
 
 The Dashboard calculation functions now return `bool` and use an output reference. On failure the output is zeroed, but the UI displays a limit message rather than showing zero as a valid balance. All existing project callers have been updated.
 
@@ -49,7 +49,7 @@ For a record operation:
 
 A transaction stores IDs. For example, it stores source ID `1`; the screen looks up source `1` and displays its current name. Renaming a source should not require rewriting old transactions.
 
-**Next work:** `listTransactions()` is implemented and used by the CLI. Review the new setup and transaction screens, verify rename and protected-delete behavior, and help review recurring-record consistency with Tuấn and Minh.
+**Next work:** `listTransactions()` is implemented and used by the CLI. Test the setup and transaction screens, rename and protected-delete behavior, and record IDs. Review Tuấn's recurring-record fix against the existing transaction rules. Send failures to Tuấn and agree on an owner before changing the same files.
 
 **Give Khôi:** the function name, an example call, whether it can return `false`, and the actual test result.
 
@@ -70,7 +70,7 @@ Reports read AppState but do not change it. Opening balances do not count as inc
 
 **Example:** Cash has income 1000 and expense 350 in a selected period. The wallet report should return those two amounts, not the wallet's current balance.
 
-**Next work:** PR #34 is merged. Add separate expense-overflow and exact-limit regression cases, check clearing populated output on failure, and review Khôi's Dashboard fix. Minh is the primary owner of the saved recurring-record fix. Send this week's work summary and test results; prepare demo content next week.
+**Next work:** PR #34 is merged. Add separate expense-overflow and exact-limit regression cases, and check clearing populated output on failure. Tuấn also leads the remaining saved recurring-record consistency fix in `Storage.cpp` and its tests. Start from current main; ask Minh to review Storage and Hoàng Anh to review record validity. Send this week's work summary and test results; prepare demo content next week.
 
 **Give Khôi after each fix:** the changed function, input that reproduced the problem, expected and actual results, and the commit. Discuss any interface changes before applying them.
 
@@ -90,7 +90,7 @@ For storage, take one record type at a time:
 
 Do not save an entire struct containing `std::string` by writing its raw memory. That memory includes implementation details rather than just the text.
 
-**Next work:** lead the Storage fix for saved recurring transactions that disagree with their rules. Add save/load tests for incorrect amounts, dates, months, and references, plus a valid month-end example. Hoàng Anh reviews record validation and Khôi checks restart behavior. Verify file replacement on Windows if available; help test the final package next week.
+**Next work:** review Tuấn's remaining Storage consistency fix and help explain the existing format and validation. Verify save/load, failed-save recovery, corrupted files, restart behavior, and Windows file replacement if available. Send review/test evidence and help check the final package next week.
 
 **Give Khôi:** the meaning of each `LoadStatus`, how to recognize save failure, and any platform limitation you actually find.
 

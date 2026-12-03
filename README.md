@@ -127,6 +127,6 @@ GitHub records individual contributions. See the [Team Guide](MANAGEMENT/TEAM_GU
 
 ## Completion Status
 
-All required features are implemented and connected to the CLI. PRs [#33](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/33) and [#34](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/34) merged the simplified UI and Statistics overflow checks.
+All required features are implemented and connected to the CLI. PRs [#33](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/33), [#34](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/34), and [#35](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/35) merged the simplified UI, Statistics overflow checks, and Dashboard/report-error fixes.
 
-The current branch adds Dashboard overflow handling and clear report errors; it still requires review and merge. Remaining code work concerns consistency between saved recurring transactions and their rules. After code verification, the group will complete the project report, work division, shared YouTube demo, and final package.
+Tuấn now leads the remaining Statistics regression tests and consistency checks between saved recurring transactions and their rules. Minh and Hoàng Anh review and test the affected modules. After final integration checks, the group will complete the project report, work division, shared YouTube demo, and final package.

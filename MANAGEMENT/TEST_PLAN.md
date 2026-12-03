@@ -19,7 +19,7 @@ On 30 November 2026, all seven existing C++ test programs passed locally. All fi
 
 On 2 December, all seven test programs also passed in an isolated copy of PR #34 at `55431e0`, with no compiler warnings. An additional boundary check confirmed that Statistics rejects overflowing totals while Dashboard still overflowed. PR #34 was then merged as `59f8154`.
 
-On `fix/W5-A-dashboard-overflow`, based on `59f8154`, the new Dashboard suite has 12 check groups. All eight C++ test programs passed. Dashboard and Integration tests plus 16 CLI scenarios also passed with undefined-behavior checking. These cover exact limits, wallet and combined-total overflow/underflow, safe reopening, report limit messages, and recurring duplicate prevention. The fix is local and not yet merged; saved recurring-record consistency remains Minh's task.
+On `fix/W5-A-dashboard-overflow`, based on `59f8154`, the new Dashboard suite has 12 check groups. All eight C++ test programs passed. Dashboard and Integration tests plus 16 CLI scenarios also passed with undefined-behavior checking. These cover exact limits, wallet and combined-total overflow/underflow, safe reopening, report limit messages, and recurring duplicate prevention. PR #35 merged the fix as `f0ef57e`. On 3 December, the remaining saved recurring-record consistency fix was assigned to Tuấn, with Minh and Hoàng Anh reviewing and testing.
 
 ## Shared example data
 
@@ -94,7 +94,7 @@ These expectations use our current month-end/no-backfill choices in [Team Choice
 | T31 | Inspect real GitHub contributions | Each member has code commits from their own account | Everyone |
 | T32 | Extract final ZIP elsewhere, build it, open report/work division/video links | Package is complete and works; no personal save file included | Khôi + Minh |
 
-T28 needs code review as well as functional tests; a passing normal run alone cannot prove there are no memory leaks. Existing Storage tests cover invalid values, repeated IDs, missing references, and counters. Minh leads the remaining recurring-record consistency fix, with Hoàng Anh reviewing record validation and Khôi checking restart behavior.
+T28 needs code review as well as functional tests; a passing normal run alone cannot prove there are no memory leaks. Existing Storage tests cover invalid values, repeated IDs, missing references, and counters. Tuấn leads the remaining recurring-record consistency fix; Minh reviews Storage, Hoàng Anh reviews record validation, and Khôi checks final integration.
 
 ## Save the actual result
 
