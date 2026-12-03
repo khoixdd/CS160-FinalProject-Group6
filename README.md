@@ -1,41 +1,132 @@
-# Personal Finance Manager
+# Personal Finance Manager — CS160 Group 06
 
-A console application for recording income and expenses and viewing wallet balances.
+**Course**: CS160<br>
+**Language**: C++17 | **Interface**: Console (CLI)<br>
+**Data Storage**: Binary files using `<fstream>`<br>
+**Repository**: [CS160-FinalProject-Group6](https://github.com/khoixdd/CS160-FinalProject-Group6)<br>
+**Demo Video**: Recording planned after final code checks.
 
-## Build and run
+Personal Finance Manager helps users record income and expenses, manage several wallets, and understand their financial activity. The project applies structs, functions, pointers, manual dynamic arrays, and file handling to a complete console application.
 
-Install GCC (`g++`) with C++17 support. Open a terminal in the project folder.
+---
 
-**Linux:**
+## Repository Contents
+
+| Path | Content |
+| --- | --- |
+| `PersonalFinanceManager/src/` | CLI and application modules |
+| `PersonalFinanceManager/include/` | Data models, dynamic array, and module interfaces |
+| `PersonalFinanceManager/tests/` | Module and integration tests |
+| `PersonalFinanceManager/Makefile` | Linux build and test commands |
+| [USER_GUIDE.md](USER_GUIDE.md) | Step-by-step examples and expected results |
+| `MANAGEMENT/` | Design notes, team responsibilities, plans, and test instructions |
+| `MANAGEMENT/weekly_reports/` | Weekly reports, AI declarations, and Git commit logs |
+
+## Main Features
+
+| Area | Functionality |
+| --- | --- |
+| **Dashboard** | Individual wallet balances, total balance, and navigation. Completed actions return here. |
+| **Master Data** | Add, edit, and delete wallets, income sources, and expense categories. Referenced records cannot be deleted. |
+| **Transactions** | Enter and list income/expenses with dates, amounts, wallets, sources/categories, and descriptions. |
+| **Monthly Transactions** | Required start date, optional end date, and startup generation without duplicate monthly entries. |
+| **Reporting** | Five reports using selected dates or years, detailed below. |
+| **Persistence** | Automatically save changes and load records when reopening the application. |
+
+### Five Financial Reports
+
+| Report | Selection | Result |
+| --- | --- | --- |
+| Date range | From and To dates | Income, expense, and net income |
+| By wallet | From and To dates | Income and expense for each wallet |
+| Yearly summary | One or more years | Income, expense, and net income |
+| Income by source | One or more years | Income per source and combined total |
+| Expense by category | One or more years | Expense per category and combined total |
+
+Report ranges include both dates. Repeated years are counted once. Wallet balances include opening balances; report income includes transactions only.
+
+## Implementation Overview
+
+`AppState` holds five lists: wallets, income sources, expense categories, transactions, and recurring rules. A custom `DynamicArray` manages their memory using `new[]` and `delete[]`, without STL collection containers.
+
+Records store IDs, while the CLI displays the current names. Input handling, record management, calculations, and file storage are separate modules.
+
+```text
+Startup: Load data → Generate due monthly entries → Dashboard
+Action:  Read input → Call a module → Save if changed → Dashboard
+```
+
+Amounts use signed 64-bit integers in whole VND. Data is stored in `data/finance.bin`, relative to the folder where the program runs. Reopening from that same folder loads the same records.
+
+## How to Build and Run
+
+### Requirements
+
+- **g++** with C++17 support.
+- **make** for the Linux commands below.
+
+Start from the repository root.
+
+### Linux
 
 ```bash
 cd PersonalFinanceManager
-g++ -std=c++17 -Iinclude src/*.cpp -o pfm
-./pfm
+make
+./build/pfm
 ```
 
-**Windows — Command Prompt:**
+### Windows — Command Prompt
 
 ```cmd
 cd PersonalFinanceManager
-g++ -std=c++17 -Iinclude src\Dashboard.cpp src\DateUtils.cpp src\InputUtils.cpp src\main.cpp src\MasterData.cpp src\Recurring.cpp src\Statistics.cpp src\Storage.cpp src\Transactions.cpp -o pfm.exe
+g++ -std=c++17 -Iinclude ^
+  src\main.cpp src\Dashboard.cpp src\DateUtils.cpp src\InputUtils.cpp ^
+  src\MasterData.cpp src\Recurring.cpp src\Statistics.cpp ^
+  src\Storage.cpp src\Transactions.cpp -o pfm.exe
 pfm.exe
 ```
 
-## Use the application
+## Controls and First Run
 
-Enter the number of a menu option and press Enter.
+Enter a menu number and press Enter.
 
-For your first run, follow the worked example and menu instructions in the [User Guide](USER_GUIDE.md).
+| Choice | Action |
+| --- | --- |
+| **1** | Add income / expense |
+| **2** | View transactions |
+| **3** | View reports |
+| **4** | Add or view monthly rules |
+| **5** | Manage wallets, sources, and categories |
+| **6** | Save / retry saving |
+| **0** | Save and exit |
 
-1. Choose **5** to set up wallets, income sources, and expense categories. Each list shows its record numbers.
-2. Choose **1** to add income or an expense. Select numbers from the displayed lists. Use `YYYY-MM-DD` dates and positive whole VND amounts.
-3. Choose **2** to view transactions or **3** for all five reports. The Dashboard shows wallet balances.
-4. Choose **4** to add or view monthly rules. Due entries are added when you reopen the app.
-5. Choose **0** to save and exit.
+Start with **5** to create a wallet, source, and category, then **1** to add a transaction. Use `YYYY-MM-DD` dates and positive whole-VND transaction amounts. Enter **0** in submenus to return, or **/back** to cancel a form. See the [User Guide](USER_GUIDE.md) for a worked example.
 
-Use **0** to go back from a submenu, or **/back** to cancel a form. Invalid fields can be corrected without restarting the form.
+## Testing
 
-Data saves automatically to `data/finance.bin` inside `PersonalFinanceManager/`. Always run the application from that folder. If saving fails, keep the app open, fix the save location, and choose **6** to retry. If loading fails, restore a valid backup before using the application again.
+From `PersonalFinanceManager/` on Linux:
 
-For yearly reports, enter the number of years, then each year on its own line. Repeated years are counted once.
+```bash
+make test
+```
+
+The current branch has **eight test programs**: Dashboard, DynamicArray, Master Data, Transactions, Statistics, Recurring, Storage, and Integration.
+
+On **2 December 2026**, all eight passed without compiler warnings. The Dashboard suite covers 12 groups, including exact numeric limits, overflow, underflow, and display errors. Dashboard, Integration, and 16 CLI scenarios also passed with undefined-behavior checking. These checks use separate test data.
+
+## Team Members
+
+| Role | Student ID | Name | Responsibility |
+| --- | --- | --- | --- |
+| A | 24125034 | Đặng Trần Tuấn Khôi | CLI, input, Dashboard, recurring transactions, and integration |
+| B | 26125007 | Trương Công Hoàng Anh | Master Data and Transactions |
+| C | 26125086 | Lê Anh Tuấn | Statistics and report calculations |
+| D | 26125050 | Nguyễn Lê Anh Minh | DynamicArray and binary storage |
+
+GitHub records individual contributions. See the [Team Guide](MANAGEMENT/TEAM_GUIDE.md) and [Current Plan](MANAGEMENT/WEEKLY_PLAN.md) for handovers and remaining tasks.
+
+## Completion Status
+
+All required features are implemented and connected to the CLI. PRs [#33](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/33), [#34](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/34), and [#35](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/35) merged the simplified UI, Statistics overflow checks, and Dashboard/report-error fixes.
+
+Tuấn now leads the remaining Statistics regression tests and consistency checks between saved recurring transactions and their rules. Minh and Hoàng Anh review and test the affected modules. After final integration checks, the group will complete the project report, work division, shared YouTube demo, and final package.
