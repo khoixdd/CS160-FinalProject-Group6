@@ -954,6 +954,8 @@ void testMonthEndRecurringRoundTrip() {
 
     AppState state;
     fillState(state);
+    // Test rule 9 alone; rule 10 is also due but has no saved occurrence.
+    assert(state.recurringRules.eraseAt(1));
     // Rule 9 là ngày 31 hàng tháng, giao dịch tháng 2/2026 hợp lệ ở ngày 28
     state.recurringRules.at(0).startDate = {2026, 1, 31};
     state.transactions.at(2).date = {2026, 2, 28};
@@ -970,6 +972,7 @@ void testMonthEndRecurringRoundTrip() {
     int createdCount = -1;
     assert(generateCurrentMonth(loaded, {2026, 2, 28}, createdCount));
     assert(createdCount == 0);
+    assert(sameState(state, loaded));
 }
 
 int main() {

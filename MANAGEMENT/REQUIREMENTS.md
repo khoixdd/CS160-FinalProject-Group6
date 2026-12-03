@@ -53,6 +53,6 @@ The PDF's sample source tree is an example. We do not need unrelated images or s
 
 All five required reports are implemented and connected to the CLI. The four additional reports were implemented by Tuấn and connected by Khôi through PRs #26 and #31. Their calculations and results after save/load are covered by the Statistics and Integration tests.
 
-PR #33 merged the simplified UI, which groups all five reports under option 3. PR #34 merged Tuấn's report overflow checks. PR #35 merged Khôi's Dashboard overflow handling, clear report errors, and tests. Tuấn now leads the remaining Statistics regression tests and saved recurring-record consistency fix; Minh and Hoàng Anh review and test the affected modules.
+PRs #33–#37 merged the simplified UI, report/Dashboard overflow checks, Statistics boundary tests, and saved recurring-record validation. The final correction in `1761ad6` isolates the month-end Storage test fixture. A clean Linux build and all eight C++ test programs pass, as do the recorded CLI checks.
 
-This week focuses on completing code and tests, alongside the weekly report. Video recording moves to next week, followed by final report, work division, and package checks. See [Weekly Plan](WEEKLY_PLAN.md) for the current assignments.
+The [Final Report](../docs/FINAL_REPORT.md) and [Work Division](../docs/WORK_DIVISION.md) are prepared. Before submission, add the YouTube demo link, export the reports to the required readable format, confirm the official ZIP name/deadline, and update this week's declarations and evidence. See [Submission Checklist](../docs/SUBMISSION_CHECKLIST.md).

@@ -1,4 +1,4 @@
-# This repository tracks SOURCE CODE and C++ tests only.
+# Generated files for the C++ application.
 /build/
 /data/
 *.dat
@@ -8,8 +8,9 @@
 *.exe
 *.out
 *.log
-# Management documents are kept in ../MANAGEMENT/ outside this Git repository.
+# Project documents live in ../MANAGEMENT/ and ../docs/.
 *.md
 *.pdf
 *.zip
 .DS_Store
+/pfm
