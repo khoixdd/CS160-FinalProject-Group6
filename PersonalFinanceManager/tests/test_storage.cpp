@@ -912,10 +912,48 @@ void testInconsistentRecurringFieldsRejected() {
     assert(sameState(good, reloaded));
 }
 
+void testInconsistentRecurringDatesRejected() {
+    const Path path = testDir() / "bad_recurring_dates.bin";
+
+    // Rule 9 có startDate = 2026-01-15, endDate = 2027-12-31
+    // 1. Sai ngày (ngày 16 thay vì 15)
+    AppState wrongDay;
+    fillState(wrongDay);
+    wrongDay.transactions.at(2).date = {2026, 11, 16};
+    assert(!saveState(wrongDay, path.string()));
+
+    // 2. Kỳ hạn trước startDate (2025-12 < 2026-01-15)
+    AppState beforeStart;
+    fillState(beforeStart);
+    beforeStart.transactions.at(2).date = {2025, 12, 15};
+    beforeStart.transactions.at(2).occurrenceYear = 2025;
+    beforeStart.transactions.at(2).occurrenceMonth = 12;
+    assert(!saveState(beforeStart, path.string()));
+
+    // 3. Kỳ hạn sau endDate (2028-01 > 2027-12-31)
+    AppState afterEnd;
+    fillState(afterEnd);
+    afterEnd.transactions.at(2).date = {2028, 1, 15};
+    afterEnd.transactions.at(2).occurrenceYear = 2028;
+    afterEnd.transactions.at(2).occurrenceMonth = 1;
+    assert(!saveState(afterEnd, path.string()));
+
+    // 4. Rule ngày 31 nhưng tháng 2/2026 lại lưu ngày 27 (đúng phải là 28)
+    AppState badClamp;
+    fillState(badClamp);
+    badClamp.recurringRules.at(0).startDate = {2026, 1, 31};
+    badClamp.transactions.at(2).date = {2026, 2, 27};
+    badClamp.transactions.at(2).occurrenceYear = 2026;
+    badClamp.transactions.at(2).occurrenceMonth = 2;
+    assert(!saveState(badClamp, path.string()));
+}
+
 int main() {
     std::error_code ec;
     testInconsistentRecurringFieldsRejected();
     std::cout << "Inconsistent recurring fields rejected Test PASSED\n";
+    testInconsistentRecurringDatesRejected();
+    std::cout << "Inconsistent recurring dates rejected Test PASSED\n";
     fs::remove_all(testDir(), ec);
     fs::create_directories(testDir(), ec);
     assert(!ec);
