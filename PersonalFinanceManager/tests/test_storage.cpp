@@ -12,6 +12,7 @@
 #include <utility>
 #include <iterator>
 #include "../include/Storage.h"
+#include "../include/Recurring.h"
 
 namespace fs = std::filesystem;
 using Path = fs::path;
@@ -948,12 +949,37 @@ void testInconsistentRecurringDatesRejected() {
     assert(!saveState(badClamp, path.string()));
 }
 
+void testMonthEndRecurringRoundTrip() {
+    const Path path = testDir() / "month_end_recurring.bin";
+
+    AppState state;
+    fillState(state);
+    // Rule 9 là ngày 31 hàng tháng, giao dịch tháng 2/2026 hợp lệ ở ngày 28
+    state.recurringRules.at(0).startDate = {2026, 1, 31};
+    state.transactions.at(2).date = {2026, 2, 28};
+    state.transactions.at(2).occurrenceYear = 2026;
+    state.transactions.at(2).occurrenceMonth = 2;
+
+    assert(saveState(state, path.string()));
+
+    AppState loaded;
+    assert(loadState(loaded, path.string()) == LoadStatus::Loaded);
+    assert(sameState(state, loaded));
+
+    // Sau khi restart (load lại), gọi generateCurrentMonth cho 2026-02-28 không được tạo trùng
+    int createdCount = -1;
+    assert(generateCurrentMonth(loaded, {2026, 2, 28}, createdCount));
+    assert(createdCount == 0);
+}
+
 int main() {
     std::error_code ec;
     testInconsistentRecurringFieldsRejected();
     std::cout << "Inconsistent recurring fields rejected Test PASSED\n";
     testInconsistentRecurringDatesRejected();
     std::cout << "Inconsistent recurring dates rejected Test PASSED\n";
+    testMonthEndRecurringRoundTrip();
+    std::cout << "Month-end recurring round-trip Test PASSED\n";
     fs::remove_all(testDir(), ec);
     fs::create_directories(testDir(), ec);
     assert(!ec);
