@@ -875,8 +875,47 @@ void testWriteFailurePreservesExistFile () {
     assert(sameState(changed, after));
 }
 
+void testInconsistentRecurringFieldsRejected() {
+    const Path path = testDir() / "bad_recurring_fields.bin";
+
+    AppState good;
+    fillState(good);
+    assert(saveState(good, path.string()));
+
+    // Sai amount so với rule 9
+    AppState wrongAmount;
+    fillState(wrongAmount);
+    wrongAmount.transactions.at(2).amount = 999;
+    assert(!saveState(wrongAmount, path.string()));
+
+    // Sai kind (referenceId=1 vẫn tồn tại ở categories nên chỉ rớt ở bước khớp rule)
+    AppState wrongKind;
+    fillState(wrongKind);
+    wrongKind.transactions.at(2).kind = TransactionKind::Expense;
+    assert(!saveState(wrongKind, path.string()));
+
+    // Sai walletId (ví 2 vẫn tồn tại nhưng khác rule)
+    AppState wrongWallet;
+    fillState(wrongWallet);
+    wrongWallet.transactions.at(2).walletId = 2;
+    assert(!saveState(wrongWallet, path.string()));
+
+    // Sai referenceId (source 2 vẫn tồn tại nhưng khác rule)
+    AppState wrongRef;
+    fillState(wrongRef);
+    wrongRef.transactions.at(2).referenceId = 2;
+    assert(!saveState(wrongRef, path.string()));
+
+    // File save hợp lệ trước đó vẫn còn nguyên vẹn
+    AppState reloaded;
+    assert(loadState(reloaded, path.string()) == LoadStatus::Loaded);
+    assert(sameState(good, reloaded));
+}
+
 int main() {
     std::error_code ec;
+    testInconsistentRecurringFieldsRejected();
+    std::cout << "Inconsistent recurring fields rejected Test PASSED\n";
     fs::remove_all(testDir(), ec);
     fs::create_directories(testDir(), ec);
     assert(!ec);
