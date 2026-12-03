@@ -1,13 +1,13 @@
 # Code Completion and Submission Plan
 
-Updated **3 December 2026**. Code and Linux checks are complete on `1761ad6`, based on main `adbcaf9`. Record the shared video next week. This week's report is still required.
+Updated **3 December 2026**. Code and Linux checks are complete on `1761ad6`, merged into main through PR #38 at `55d823b`. Record the shared video next week. This week's report is still required.
 
 ## Current Status
 
 | Part | Status |
 | --- | --- |
 | Required application features | Implemented and connected: master data, income/expenses, Dashboard, monthly rules, binary save/load, and five reports. |
-| Latest main work | PRs #33–#37 merged UI improvements, arithmetic checks, Statistics boundary tests, and saved recurring-record validation. |
+| Latest main work | PRs #33–#38 merged UI improvements, arithmetic checks, Statistics boundary tests, saved recurring-record validation, and the final test correction. |
 | Final test correction | Khôi isolated the month-end Storage fixture in `1761ad6`; generation must create zero duplicates and preserve the whole state. |
 | Automated checks | Clean Linux build with no warnings; all eight suites and the header compile check pass. All eight suites also pass ASan/UBSan with leak scanning disabled due to environment restrictions. |
 | CLI checks | Setup, five reports, edit/delete protections, invalid input, cancellation, save/load, and two recurring restarts pass. |

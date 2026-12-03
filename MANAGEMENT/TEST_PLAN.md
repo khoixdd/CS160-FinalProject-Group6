@@ -21,6 +21,8 @@ On 2 December, all seven test programs also passed in an isolated copy of PR #34
 
 On `fix/W5-A-dashboard-overflow`, based on `59f8154`, the new Dashboard suite has 12 check groups. All eight C++ test programs passed. Dashboard and Integration tests plus 16 CLI scenarios also passed with undefined-behavior checking. These cover exact limits, wallet and combined-total overflow/underflow, safe reopening, report limit messages, and recurring duplicate prevention. PR #35 merged the fix as `f0ef57e`. On 3 December, the remaining saved recurring-record consistency fix was assigned to Tuấn, with Minh and Hoàng Anh reviewing and testing.
 
+On 3 December, PR #37 completed the Statistics boundary tests and recurring-record validation. PR #38 corrected the month-end fixture and merged as `55d823b`. All eight suites pass. The submission cleanup preserves all executable C++ tokens; a fresh build after cleanup, the header check, and eight CLI scenarios also pass. See [Validation Results](../docs/VALIDATION.md) for scope and platform limits.
+
 ## Shared example data
 
 For report tests, create Cash with opening balance 100, Bank with 50, sources Salary/Gift, and categories Food/Transport. Add these records:
@@ -94,7 +96,7 @@ These expectations use our current month-end/no-backfill choices in [Team Choice
 | T31 | Inspect real GitHub contributions | Each member has code commits from their own account | Everyone |
 | T32 | Extract final ZIP elsewhere, build it, open report/work division/video links | Package is complete and works; no personal save file included | Khôi + Minh |
 
-T28 needs code review as well as functional tests; a passing normal run alone cannot prove there are no memory leaks. Existing Storage tests cover invalid values, repeated IDs, missing references, and counters. Tuấn leads the remaining recurring-record consistency fix; Minh reviews Storage, Hoàng Anh reviews record validation, and Khôi checks final integration.
+T28 needs code review as well as functional tests; a passing normal run alone cannot prove there are no memory leaks. Existing Storage tests cover invalid values, repeated IDs, missing references, and counters. PR #37 added recurring-record consistency checks, and PR #38 corrected the month-end fixture. Khôi completed the recorded final integration checks; member review/evidence should identify the revision actually tested.
 
 ## Save the actual result
 

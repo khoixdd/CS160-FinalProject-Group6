@@ -405,15 +405,15 @@ bool hasValidReferences(const AppState& state) {
 
             continue;
         }
-      const RecurringRule* rule = findRuleById(state.recurringRules, t.recurringRuleId);
-      // A generated transaction must reference a valid rule and a valid occur year-month.
-      if (rule == nullptr
-          || t.occurrenceYear < 1
-          || t.occurrenceYear > 9999
-          || t.occurrenceMonth < 1
-          || t.occurrenceMonth > 12) {
-          return false;
-      }
+        const RecurringRule* rule = findRuleById(state.recurringRules, t.recurringRuleId);
+        // Generated entries need a valid rule and occurrence year/month.
+        if (rule == nullptr
+            || t.occurrenceYear < 1
+            || t.occurrenceYear > 9999
+            || t.occurrenceMonth < 1
+            || t.occurrenceMonth > 12) {
+            return false;
+        }
         if (t.kind != rule->kind
             || t.walletId != rule->walletId
             || t.referenceId != rule->referenceId

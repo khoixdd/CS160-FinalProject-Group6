@@ -1,135 +1,180 @@
-# Personal Finance Manager — CS160 Group 06
+# Personal Finance Manager — CS160 Group 06 Final Project
 
-**Course**: CS160<br>
+**Course**: CS160 — Introduction to Programming<br>
 **Language**: C++17 | **Interface**: Console (CLI)<br>
 **Data Storage**: Binary files using `<fstream>`<br>
-**Repository**: [CS160-FinalProject-Group6](https://github.com/khoixdd/CS160-FinalProject-Group6)<br>
-**Demo Video**: Recording planned after final code checks.
+**GitHub Repository**: [CS160-FinalProject-Group6](https://github.com/khoixdd/CS160-FinalProject-Group6)
 
-Personal Finance Manager helps users record income and expenses, manage several wallets, and understand their financial activity. The project applies structs, functions, pointers, manual dynamic arrays, and file handling to a complete console application.
+Personal Finance Manager is a console application for recording income and expenses, managing wallets, scheduling monthly transactions, and viewing financial reports. Records are saved locally and loaded when the application starts.
 
 ---
 
-## Repository Contents
+## Project Contents
 
-| Path | Content |
+| Location | Content |
 | --- | --- |
-| `PersonalFinanceManager/src/` | CLI and application modules |
-| `PersonalFinanceManager/include/` | Data models, dynamic array, and module interfaces |
+| `PersonalFinanceManager/src/` | Application entry point and module implementations |
+| `PersonalFinanceManager/include/` | Data models, module interfaces, and custom dynamic array |
 | `PersonalFinanceManager/tests/` | Module and integration tests |
 | `PersonalFinanceManager/Makefile` | Linux build and test commands |
-| [USER_GUIDE.md](USER_GUIDE.md) | Step-by-step examples and expected results |
-| `MANAGEMENT/` | Design notes, team responsibilities, plans, and test instructions |
-| `MANAGEMENT/weekly_reports/` | Weekly reports, AI declarations, and Git commit logs |
+| [User Guide](USER_GUIDE.md) | Usage instructions and worked examples |
 | [Final Report](docs/FINAL_REPORT.md) | Requirements, design, implementation, testing, and limitations |
-| [Work Division](docs/WORK_DIVISION.md) | Each member's actual responsibilities |
-| [Submission Checklist](docs/SUBMISSION_CHECKLIST.md) | Package contents and remaining submission steps |
+| [Work Division](docs/WORK_DIVISION.md) | Member responsibilities and collaboration tools |
+| `MANAGEMENT/` | Architecture, requirements, and test documentation |
 
-## Main Features
+---
 
-| Area | Functionality |
-| --- | --- |
-| **Dashboard** | Individual wallet balances, total balance, and navigation. Completed actions return here. |
-| **Master Data** | Add, edit, and delete wallets, income sources, and expense categories. Referenced records cannot be deleted. |
-| **Transactions** | Enter and list income/expenses with dates, amounts, wallets, sources/categories, and descriptions. |
-| **Monthly Transactions** | Required start date, optional end date, and startup generation without duplicate monthly entries. |
-| **Reporting** | Five reports using selected dates or years, detailed below. |
-| **Persistence** | Automatically save changes and load records when reopening the application. |
+## How to Build & Run
 
-### Five Financial Reports
+### System Requirements
 
-| Report | Selection | Result |
-| --- | --- | --- |
-| Date range | From and To dates | Income, expense, and net income |
-| By wallet | From and To dates | Income and expense for each wallet |
-| Yearly summary | One or more years | Income, expense, and net income |
-| Income by source | One or more years | Income per source and combined total |
-| Expense by category | One or more years | Expense per category and combined total |
+- **C++ compiler**: g++ with C++17 support, including `<filesystem>`.
+- **Linux**: GNU Make.
+- **Windows**: MinGW-w64 with g++ available in the command line.
+- **Dependencies**: C++ standard library; no third-party application libraries.
 
-Report ranges include both dates. Repeated years are counted once. Wallet balances include opening balances; report income includes transactions only.
+Start from the repository root. Each command block below enters the application directory before building.
 
-## Implementation Overview
+### Windows Build Instructions
 
-`AppState` holds five lists: wallets, income sources, expense categories, transactions, and recurring rules. A custom `DynamicArray` manages their memory using `new[]` and `delete[]`, without STL collection containers.
-
-Records store IDs, while the CLI displays the current names. Input handling, record management, calculations, and file storage are separate modules.
-
-```text
-Startup: Load data → Generate due monthly entries → Dashboard
-Action:  Read input → Call a module → Save if changed → Dashboard
-```
-
-Amounts use signed 64-bit integers in whole VND. Data is stored in `data/finance.bin`, relative to the folder where the program runs. Reopening from that same folder loads the same records.
-
-## How to Build and Run
-
-### Requirements
-
-- **g++** with C++17 support.
-- **make** for the Linux commands below.
-
-Start from the repository root.
-
-### Linux
-
-```bash
-cd PersonalFinanceManager
-make
-./build/pfm
-```
-
-### Windows — Command Prompt
+Open **Command Prompt**:
 
 ```cmd
 cd PersonalFinanceManager
+
 g++ -std=c++17 -Iinclude ^
   src\main.cpp src\Dashboard.cpp src\DateUtils.cpp src\InputUtils.cpp ^
   src\MasterData.cpp src\Recurring.cpp src\Statistics.cpp ^
   src\Storage.cpp src\Transactions.cpp -o pfm.exe
+
 pfm.exe
 ```
 
-## Controls and First Run
+### Linux Build Instructions
 
-Enter a menu number and press Enter.
+Open a terminal:
 
-| Choice | Action |
-| --- | --- |
-| **1** | Add income / expense |
-| **2** | View transactions |
-| **3** | View reports |
-| **4** | Add or view monthly rules |
-| **5** | Manage wallets, sources, and categories |
-| **6** | Save / retry saving |
-| **0** | Save and exit |
+```bash
+cd PersonalFinanceManager
 
-Start with **5** to create a wallet, source, and category, then **1** to add a transaction. Use `YYYY-MM-DD` dates and positive whole-VND transaction amounts. Enter **0** in submenus to return, or **/back** to cancel a form. See the [User Guide](USER_GUIDE.md) for a worked example.
+# Build
+make
 
-## Testing
+# Run
+./build/pfm
+```
 
-From `PersonalFinanceManager/` on Linux:
+### Run Tests — Linux
+
+From `PersonalFinanceManager/`:
 
 ```bash
 make test
 ```
 
-The project has **eight test programs**: Dashboard, DynamicArray, Master Data, Transactions, Statistics, Recurring, Storage, and Integration. Run tests without `-DNDEBUG`, because several suites use `assert`.
+The test programs cover Dashboard, DynamicArray, Master Data, Transactions, Statistics, Recurring, Storage, and Integration. The Makefile keeps assertions enabled for suites that use `assert`.
 
-On **3 December 2026**, all eight passed in a clean Linux build without compiler warnings, after correcting the month-end Storage test fixture. CLI checks also passed for all five reports, record editing/deletion, invalid input, save/load, and recurring duplicate prevention. See [Validation Results](docs/VALIDATION.md) for the tested revision and platform limits.
+---
+
+## Controls
+
+Enter a menu number and press **Enter**.
+
+### Main Menu
+
+| Option | Action |
+| --- | --- |
+| **1** | Add income or expense |
+| **2** | View transactions |
+| **3** | Open financial reports |
+| **4** | Add or view monthly transactions |
+| **5** | Manage wallets, income sources, and expense categories |
+| **6** | Save or retry a failed save |
+| **0** | Save and exit |
+
+### Input Format
+
+| Input | Format / Example |
+| --- | --- |
+| Date | `YYYY-MM-DD`, e.g. `2026-11-20` |
+| Transaction amount | Positive whole VND, e.g. `1000` |
+| Record selection | The wallet, source, or category number shown in the list |
+| Return from a submenu | `0` |
+| Cancel a form | `/back` |
+| Optional note or rule end date | Press **Enter** to leave blank |
+
+---
+
+## Application Features
+
+### Dashboard & Record Management
+
+- **Dashboard**: Displays each wallet's balance, the combined balance, and the navigation menu.
+- **Wallets, sources, and categories**: Add, edit, and delete records. Records referenced by transactions or monthly rules cannot be deleted.
+- **Income and expenses**: Record the date, amount, wallet, source/category, and optional note. Transaction lists display record names.
+- **Navigation**: Completed actions return to the Dashboard. Invalid input can be corrected at the same prompt.
+
+### Monthly Transactions
+
+Configure an income or expense rule with a required start date and optional end date. On startup, the application creates entries due in the current month and checks saved occurrences to prevent duplicates.
+
+The start date determines the monthly day. A day-31 rule uses the last valid day of a shorter month. Missed months are not backfilled.
+
+### Financial Reports
+
+| Report | Selection | Output |
+| --- | --- | --- |
+| Date-range summary | From and To dates | Total income, total expense, and net income |
+| Wallet breakdown | From and To dates | Income and expense for each wallet |
+| Yearly summary | One or more years | Total income, total expense, and net income |
+| Income by source | One or more years | Income per source and combined total |
+| Expense by category | One or more years | Expense per category and combined total |
+
+Both endpoints are included in date ranges. Repeated years are counted once. Opening balances are included in Dashboard balances and excluded from report income.
+
+---
+
+## Getting Started
+
+1. Choose **5 > 1 > 1** to add a wallet, such as **Cash**, with an opening balance.
+2. Choose **5 > 2 > 1** to add an income source, such as **Salary**.
+3. Choose **5 > 3 > 1** to add an expense category, such as **Food**.
+4. Choose **1** to record income or an expense, then **2** to view the record.
+5. Choose **3** to view a report or **4** to configure monthly transactions.
+
+`5 > 1 > 1` means select option **5**, then **1**, then **1**. See the [User Guide](USER_GUIDE.md) for sample inputs and expected balances.
+
+### Saving & Reopening
+
+- **Save location**: `data/finance.bin`, relative to the directory where the application runs. Reopen from the same directory to load the same records.
+- **Automatic saving**: Changes are saved after successful record operations and before exit.
+- **Save failure**: Changes remain in memory. Restore access to the save location and choose **6** to retry.
+- **Load failure**: The application stops without overwriting the file. Restore a valid backup before reopening.
+
+---
 
 ## Team Members
 
-| Role | Student ID | Name | Responsibility |
-| --- | --- | --- | --- |
-| A | 24125034 | Đặng Trần Tuấn Khôi | CLI, input, Dashboard, recurring transactions, and integration |
-| B | 26125007 | Trương Công Hoàng Anh | Master Data and Transactions |
-| C | 26125086 | Lê Anh Tuấn | Statistics and report calculations |
-| D | 26125050 | Nguyễn Lê Anh Minh | DynamicArray and binary storage |
+| Student ID | Name | Responsibility |
+| --- | --- | --- |
+| 24125034 | Đặng Trần Tuấn Khôi | CLI, input/date helpers, Dashboard, recurring transactions, and integration |
+| 26125007 | Trương Công Hoàng Anh | Master Data, Transactions, and record validation |
+| 26125086 | Lê Anh Tuấn | Five financial reports, arithmetic checks, and recurring-record validation |
+| 26125050 | Nguyễn Lê Anh Minh | Custom DynamicArray, binary storage, and save/load recovery |
 
-GitHub records individual contributions. See the [Team Guide](MANAGEMENT/TEAM_GUIDE.md) and [Current Plan](MANAGEMENT/WEEKLY_PLAN.md) for handovers and remaining tasks.
+See [Work Division](docs/WORK_DIVISION.md) for file responsibilities and collaboration details.
 
-## Completion Status
+---
 
-All required features are implemented and connected to the CLI. PRs [#33](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/33) through [#37](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/37) include the simplified UI, checked report/Dashboard arithmetic, Statistics boundary tests, and validation of saved recurring entries.
+## Implementation Overview
 
-The final test correction isolates the month-end recurring fixture and verifies that reopening leaves the saved state unchanged. Code checks are complete on the revision in [Validation Results](docs/VALIDATION.md). The final report and work division are included; the YouTube link, readable report export, and official package name must be finalized before submission.
+| Component | Approach |
+| --- | --- |
+| Data models | Structs for wallets, sources, categories, transactions, rules, and dates |
+| Record lists | Custom dynamic arrays using pointers, `new[]`, and `delete[]`; no STL collection containers |
+| References | Store record IDs and look up the current names when displaying records |
+| Money | Signed 64-bit integers in whole VND, with checked arithmetic |
+| Persistence | Field-by-field binary serialization using `<fstream>` |
+| Validation | Check dates, amounts, IDs, references, counters, and recurring-record consistency |
+
+For design details, see [Architecture](MANAGEMENT/ARCHITECTURE.md). For test coverage and recorded results, see [Test Plan](MANAGEMENT/TEST_PLAN.md) and [Validation Results](docs/VALIDATION.md).

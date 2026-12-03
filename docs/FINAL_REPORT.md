@@ -98,7 +98,9 @@ In the CLI example, the balance was 3580 VND before generating monthly entries. 
 
 The final Storage test correction removes an unrelated due rule from a month-end fixture. The tested rule already has its February entry; restarting must create zero entries and leave the whole state unchanged. Application generation and storage logic were not changed by this correction.
 
-See [Validation Results](VALIDATION.md) for commands, scope, and evidence. A final package is tested after extraction before handoff.
+PR #38 merged the correction and submission documents into main at `55d823b`. Subsequent cleanup removes stale comments and commented-out lines, aligns formatting, and restricts package inputs. It preserves the executable C++ tokens. The clean build, eight suites, header check, and eight CLI scenarios pass after cleanup.
+
+See [Validation Results](VALIDATION.md) for commands, scope, and evidence. The source package is tested after extraction before handoff.
 
 ## 6. Limitations
 

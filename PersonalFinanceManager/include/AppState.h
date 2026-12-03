@@ -3,7 +3,7 @@
 #include "Models.h"
 #include "DynamicArray.h"
 
-// Shared application state; A coordinates field changes with B/C/D.
+// In-memory records and the next available ID for each record type.
 struct AppState {
     DynamicArray<Wallet> wallets;
     DynamicArray<ExpenseCategory> categories;
