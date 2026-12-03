@@ -348,6 +348,14 @@ bool hasId(const std::unique_ptr<int[]>& ids, int n, int id) {
     return std::binary_search(ids.get(), ids.get() + n, id);
 }
 
+const RecurringRule* findRuleById(const DynamicArray<RecurringRule>& rules, int id) {
+    for (int i = 0; i < rules.size(); ++i) {
+        if (rules.at(i).id == id)
+            return &rules.at(i);
+    }
+    return nullptr;
+}
+
 // Check that all referenced records exist and recurring cycles are unique.
 bool hasValidReferences(const AppState& state) {
     const int nw = state.wallets.size();
@@ -358,7 +366,6 @@ bool hasValidReferences(const AppState& state) {
     std::unique_ptr<int[]> wallets = sortedIds(state.wallets);
     std::unique_ptr<int[]> categories = sortedIds(state.categories);
     std::unique_ptr<int[]> sources = sortedIds(state.incomeSources);
-    std::unique_ptr<int[]> rules = sortedIds(state.recurringRules);
 
     for (int i = 0; i < nr; ++i) {
         const RecurringRule& r = state.recurringRules.at(i);
@@ -398,13 +405,30 @@ bool hasValidReferences(const AppState& state) {
 
             continue;
         }
+      const RecurringRule* rule = findRuleById(state.recurringRules, t.recurringRuleId);
+      // A generated transaction must reference a valid rule and a valid occur year-month.
+      if (rule == nullptr
+          || t.occurrenceYear < 1
+          || t.occurrenceYear > 9999
+          || t.occurrenceMonth < 1
+          || t.occurrenceMonth > 12) {
+          return false;
+      }
+        if (t.kind != rule->kind
+            || t.walletId != rule->walletId
+            || t.referenceId != rule->referenceId
+            || t.amount != rule->amount) {
+            return false;
+        }
+        Date expectedDate{t.occurrenceYear, t.occurrenceMonth, rule->startDate.day};
+        const int lastDay = daysInMonth(t.occurrenceYear, t.occurrenceMonth);
+        if (expectedDate.day > lastDay) {
+            expectedDate.day = lastDay;
+        }
 
-        // A generated transaction must reference a valid rule and a valid occur year-month.
-        if (!hasId(rules, nr, t.recurringRuleId)
-            || t.occurrenceYear < 1
-            || t.occurrenceYear > 9999
-            || t.occurrenceMonth < 1
-            || t.occurrenceMonth > 12) {
+        if (compareDates(t.date, expectedDate) != 0
+            || compareDates(expectedDate, rule->startDate) < 0
+            || (rule->hasEndDate && compareDates(expectedDate, rule->endDate) > 0)) {
             return false;
         }
 
