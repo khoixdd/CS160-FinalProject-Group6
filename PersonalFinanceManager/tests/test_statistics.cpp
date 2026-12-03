@@ -847,6 +847,69 @@ static void testExpenseOnlyOverflowRejected() {
     CHECK_EQ(ct.size(), 0);
 }
 
+static void testExactInt64MaxAccepted() {
+    const std::int64_t maxVal = std::numeric_limits<std::int64_t>::max();
+    const std::int64_t partA = maxVal - 100;
+    const std::int64_t partB = 100;
+
+    AppState incState;
+    Wallet w; w.id = 1; w.name = "Cash"; w.openingBalance = 0;
+    incState.wallets.pushBack(w);
+    IncomeSource src; src.id = 1; src.name = "Salary";
+    incState.incomeSources.pushBack(src);
+    addTx(incState, 1, 2026, 1, 1, TransactionKind::Income, 1, 1, partA);
+    addTx(incState, 2, 2026, 1, 2, TransactionKind::Income, 1, 1, partB);
+
+    AppState expState;
+    expState.wallets.pushBack(w);
+    ExpenseCategory cat; cat.id = 1; cat.name = "Food";
+    expState.categories.pushBack(cat);
+    addTx(expState, 1, 2026, 1, 1, TransactionKind::Expense, 1, 1, partA);
+    addTx(expState, 2, 2026, 1, 2, TransactionKind::Expense, 1, 1, partB);
+
+    Date from{2026, 1, 1};
+    Date to{2026, 1, 31};
+    int years[] = {2026};
+
+    MoneySummary ms;
+    CHECK_EQ(summarizeRange(incState, from, to, ms), true);
+    CHECK_EQ(ms.income, maxVal);
+    CHECK_EQ(ms.expense, 0);
+    CHECK_EQ(ms.net, maxVal);
+
+    CHECK_EQ(summarizeYears(incState, years, 1, ms), true);
+    CHECK_EQ(ms.income, maxVal);
+    CHECK_EQ(ms.net, maxVal);
+
+    DynamicArray<WalletSummary> ws;
+    CHECK_EQ(summarizeByWallet(incState, from, to, ws), true);
+    CHECK_EQ(ws.size(), 1);
+    CHECK_EQ(ws.at(0).income, maxVal);
+
+    DynamicArray<SourceTotal> st;
+    CHECK_EQ(incomeBySource(incState, years, 1, st), true);
+    CHECK_EQ(st.size(), 1);
+    CHECK_EQ(st.at(0).total, maxVal);
+
+    CHECK_EQ(summarizeRange(expState, from, to, ms), true);
+    CHECK_EQ(ms.income, 0);
+    CHECK_EQ(ms.expense, maxVal);
+    CHECK_EQ(ms.net, -maxVal);
+
+    CHECK_EQ(summarizeYears(expState, years, 1, ms), true);
+    CHECK_EQ(ms.expense, maxVal);
+    CHECK_EQ(ms.net, -maxVal);
+
+    CHECK_EQ(summarizeByWallet(expState, from, to, ws), true);
+    CHECK_EQ(ws.size(), 1);
+    CHECK_EQ(ws.at(0).expense, maxVal);
+
+    DynamicArray<CategoryTotal> ct;
+    CHECK_EQ(expenseByCategory(expState, years, 1, ct), true);
+    CHECK_EQ(ct.size(), 1);
+    CHECK_EQ(ct.at(0).total, maxVal);
+}
+
 int main() {
     testFixtureIsConsistent();
     testRangeInclusive();
@@ -871,6 +934,7 @@ int main() {
     testLargeAmountsAnnualAndBreakdowns();
     testOverflowRejected();
     testExpenseOnlyOverflowRejected();
+    testExactInt64MaxAccepted();
     if (failures == 0) std::cout << "test_statistics: all checks passed\n";
     return failures == 0 ? 0 : 1;
 }
