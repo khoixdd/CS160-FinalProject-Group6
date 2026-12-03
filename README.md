@@ -21,6 +21,9 @@ Personal Finance Manager helps users record income and expenses, manage several 
 | [USER_GUIDE.md](USER_GUIDE.md) | Step-by-step examples and expected results |
 | `MANAGEMENT/` | Design notes, team responsibilities, plans, and test instructions |
 | `MANAGEMENT/weekly_reports/` | Weekly reports, AI declarations, and Git commit logs |
+| [Final Report](docs/FINAL_REPORT.md) | Requirements, design, implementation, testing, and limitations |
+| [Work Division](docs/WORK_DIVISION.md) | Each member's actual responsibilities |
+| [Submission Checklist](docs/SUBMISSION_CHECKLIST.md) | Package contents and remaining submission steps |
 
 ## Main Features
 
@@ -110,9 +113,9 @@ From `PersonalFinanceManager/` on Linux:
 make test
 ```
 
-The current branch has **eight test programs**: Dashboard, DynamicArray, Master Data, Transactions, Statistics, Recurring, Storage, and Integration.
+The project has **eight test programs**: Dashboard, DynamicArray, Master Data, Transactions, Statistics, Recurring, Storage, and Integration. Run tests without `-DNDEBUG`, because several suites use `assert`.
 
-On **2 December 2026**, all eight passed without compiler warnings. The Dashboard suite covers 12 groups, including exact numeric limits, overflow, underflow, and display errors. Dashboard, Integration, and 16 CLI scenarios also passed with undefined-behavior checking. These checks use separate test data.
+On **3 December 2026**, all eight passed in a clean Linux build without compiler warnings, after correcting the month-end Storage test fixture. CLI checks also passed for all five reports, record editing/deletion, invalid input, save/load, and recurring duplicate prevention. See [Validation Results](docs/VALIDATION.md) for the tested revision and platform limits.
 
 ## Team Members
 
@@ -127,6 +130,6 @@ GitHub records individual contributions. See the [Team Guide](MANAGEMENT/TEAM_GU
 
 ## Completion Status
 
-All required features are implemented and connected to the CLI. PRs [#33](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/33), [#34](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/34), and [#35](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/35) merged the simplified UI, Statistics overflow checks, and Dashboard/report-error fixes.
+All required features are implemented and connected to the CLI. PRs [#33](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/33) through [#37](https://github.com/khoixdd/CS160-FinalProject-Group6/pull/37) include the simplified UI, checked report/Dashboard arithmetic, Statistics boundary tests, and validation of saved recurring entries.
 
-Tuấn now leads the remaining Statistics regression tests and consistency checks between saved recurring transactions and their rules. Minh and Hoàng Anh review and test the affected modules. After final integration checks, the group will complete the project report, work division, shared YouTube demo, and final package.
+The final test correction isolates the month-end recurring fixture and verifies that reopening leaves the saved state unchanged. Code checks are complete on the revision in [Validation Results](docs/VALIDATION.md). The final report and work division are included; the YouTube link, readable report export, and official package name must be finalized before submission.

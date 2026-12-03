@@ -4,7 +4,7 @@ This guide is for our first group C++ project. Read your own section first, then
 
 The README summarizes the project and build steps. The User Guide explains the application in detail. These management documents explain how we build it together.
 
-**Status, 3 December 2026:** All five reports and their CLI screens are implemented. PRs #33, #34, and #35 merged the UI, Statistics overflow fix, and Khôi's Dashboard/report-error fixes. Tuấn now leads the remaining Statistics tests and Storage consistency fix. Minh and Hoàng Anh review and test; Khôi checks final integration. This week's report is still required; video recording is next week. See [Weekly Plan](WEEKLY_PLAN.md) for exact steps and handovers.
+**Status, 3 December 2026:** All required features and PRs #33–#37 are complete. The final month-end test correction is in `1761ad6`; all eight C++ test programs pass in a clean Linux build. Remaining work is the shared video, report export, current weekly declarations/evidence, and final package checks. See [Weekly Plan](WEEKLY_PLAN.md).
 
 ## Who does what?
 
@@ -29,7 +29,7 @@ Read `Models.h` and `AppState.h`, then follow `main.cpp` from the bottom.
 - Load saved data before checking recurring rules. Save new transactions before showing the Dashboard.
 - A monthly rule needs a valid wallet, source/category, amount, and start date. Check the saved rule ID, year, and month before adding an occurrence.
 
-**Next work:** the Dashboard overflow fix and clear report failure messages are merged through PR #35. Rerun the main workflows after Tuấn's remaining fixes are merged and combine this week's report. Prepare the final submission and shared video next week.
+**Next work:** final integration checks have passed. Combine this week's report and member declarations; finish the shared video and submission checks.
 
 The Dashboard calculation functions now return `bool` and use an output reference. On failure the output is zeroed, but the UI displays a limit message rather than showing zero as a valid balance. All existing project callers have been updated.
 
@@ -70,7 +70,7 @@ Reports read AppState but do not change it. Opening balances do not count as inc
 
 **Example:** Cash has income 1000 and expense 350 in a selected period. The wallet report should return those two amounts, not the wallet's current balance.
 
-**Next work:** PR #34 is merged. Add separate expense-overflow and exact-limit regression cases, and check clearing populated output on failure. Tuấn also leads the remaining saved recurring-record consistency fix in `Storage.cpp` and its tests. Start from current main; ask Minh to review Storage and Hoàng Anh to review record validity. Send this week's work summary and test results; prepare demo content next week.
+**Next work:** PRs #34 and #37 completed report overflow handling, boundary tests, and saved recurring-record validation. Send the work summary, actual test evidence, and AI declaration. Prepare the five-report explanation for the shared video.
 
 **Give Khôi after each fix:** the changed function, input that reproduced the problem, expected and actual results, and the commit. Discuss any interface changes before applying them.
 
@@ -90,7 +90,7 @@ For storage, take one record type at a time:
 
 Do not save an entire struct containing `std::string` by writing its raw memory. That memory includes implementation details rather than just the text.
 
-**Next work:** review Tuấn's remaining Storage consistency fix and help explain the existing format and validation. Verify save/load, failed-save recovery, corrupted files, restart behavior, and Windows file replacement if available. Send review/test evidence and help check the final package next week.
+**Next work:** review Tuấn's merged Storage consistency fix and help explain the existing format and validation. Verify save/load, failed-save recovery, corrupted files, restart behavior, and Windows file replacement if available. Send review/test evidence and help check the final package next week.
 
 **Give Khôi:** the meaning of each `LoadStatus`, how to recognize save failure, and any platform limitation you actually find.
 
